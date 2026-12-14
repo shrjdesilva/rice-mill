@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Param, Put, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, Post, Body, Param, Put, Query, UseGuards } from '@nestjs/common';
 import { CompanyService } from './company.service.js';
-import { CreateCompanyDto, UpdateCompanyDto, CreateMillDto, UpdateMillDto, CreateBranchDto, CreateWarehouseDto } from './dto/company.dto.js';
+import { CreateCompanyDto, UpdateCompanyDto, CreateMillDto, UpdateMillDto, CreateBranchDto, UpdateBranchDto, CreateWarehouseDto, UpdateWarehouseDto } from './dto/company.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { RequirePermission } from '../auth/decorators/permission.decorator.js';
@@ -31,7 +31,17 @@ export class CompanyController {
     return this.companyService.updateCompany(id, updateCompanyDto);
   }
 
+  @Delete('companies/:id')
+  async deleteCompany(@Param('id') id: string) {
+    return this.companyService.deleteCompany(id);
+  }
+
   // Mill endpoints
+  @Get('mills')
+  async listMills() {
+    return this.companyService.listMills();
+  }
+
   @Post('mills')
   async createMill(@Body() createMillDto: CreateMillDto) {
     return this.companyService.createMill(createMillDto);
@@ -42,12 +52,27 @@ export class CompanyController {
     return this.companyService.getMillById(id);
   }
 
+  @Put('mills/:id')
+  async updateMill(@Param('id') id: string, @Body() updateMillDto: UpdateMillDto) {
+    return this.companyService.updateMill(id, updateMillDto);
+  }
+
+  @Delete('mills/:id')
+  async deleteMill(@Param('id') id: string) {
+    return this.companyService.deleteMill(id);
+  }
+
   @Get('companies/:companyId/mills')
   async getMillsByCompany(@Param('companyId') companyId: string) {
     return this.companyService.getMillsByCompany(companyId);
   }
 
   // Branch endpoints
+  @Get('branches')
+  async listBranches(@Query('mill_id') millId?: string) {
+    return this.companyService.listBranches(millId);
+  }
+
   @Post('branches')
   async createBranch(@Body() createBranchDto: CreateBranchDto) {
     return this.companyService.createBranch(createBranchDto);
@@ -58,7 +83,17 @@ export class CompanyController {
     return this.companyService.getBranchById(id);
   }
 
+  @Put('branches/:id')
+  async updateBranch(@Param('id') id: string, @Body() updateBranchDto: UpdateBranchDto) {
+    return this.companyService.updateBranch(id, updateBranchDto);
+  }
+
   // Warehouse endpoints
+  @Get('warehouses')
+  async listWarehouses(@Query('branch_id') branchId?: string) {
+    return this.companyService.listWarehouses(branchId);
+  }
+
   @Post('warehouses')
   async createWarehouse(@Body() createWarehouseDto: CreateWarehouseDto) {
     return this.companyService.createWarehouse(createWarehouseDto);
@@ -67,6 +102,11 @@ export class CompanyController {
   @Get('warehouses/:id')
   async getWarehouse(@Param('id') id: string) {
     return this.companyService.getWarehouseById(id);
+  }
+
+  @Put('warehouses/:id')
+  async updateWarehouse(@Param('id') id: string, @Body() updateWarehouseDto: UpdateWarehouseDto) {
+    return this.companyService.updateWarehouse(id, updateWarehouseDto);
   }
 
   @Get('branches/:branchId/warehouses')

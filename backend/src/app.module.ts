@@ -15,6 +15,7 @@ import { InventoryProductionModule } from './modules/inventory-production/invent
 import { QualityFinishedGoodsModule } from './modules/quality-finished-goods/quality-finished-goods.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { EmployeeModule } from './modules/employees/employee.module.js';
+import { SystemConfigModule } from './modules/system-config/system-config.module.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { EmployeeModule } from './modules/employees/employee.module.js';
     QualityFinishedGoodsModule,
     DashboardModule,
     EmployeeModule,
+    SystemConfigModule,
   ],
   controllers: [AppController],
   providers: [AppService],

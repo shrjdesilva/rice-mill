@@ -1,4 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -28,7 +34,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new Error('User with this email already exists in this company');
+      throw new ConflictException('User with this email already exists in this company');
     }
 
     const password_hash = await bcrypt.hash(password, 10);
@@ -46,6 +52,10 @@ export class AuthService {
       savedUser.id,
       savedUser.company_id,
     );
+
+    savedUser.refresh_token_hash = await bcrypt.hash(refresh_token, 10);
+    savedUser.refresh_token_expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await this.usersRepository.save(savedUser);
 
     return this.formatAuthResponse(savedUser, access_token, refresh_token, expires_in);
   }
@@ -65,49 +75,67 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error('Invalid credentials');
+      throw new UnauthorizedException('Invalid credentials');
     }
 
     if (!user.is_active) {
-      throw new Error('User account is disabled');
+      throw new UnauthorizedException('User account is disabled');
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
 
     if (!isPasswordValid) {
-      throw new Error('Invalid credentials');
+      throw new UnauthorizedException('Invalid credentials');
     }
-
-    user.last_login = new Date();
-    await this.usersRepository.save(user);
 
     const { access_token, refresh_token, expires_in } = this.generateTokens(
       user.id,
       user.company_id,
     );
 
+    user.last_login = new Date();
+    user.refresh_token_hash = await bcrypt.hash(refresh_token, 10);
+    user.refresh_token_expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await this.usersRepository.save(user);
+
     return this.formatAuthResponse(user, access_token, refresh_token, expires_in);
   }
 
   async refreshToken(refresh_token: string): Promise<{ access_token: string; expires_in: number }> {
+    if (!refresh_token) {
+      throw new UnauthorizedException('Refresh token is required');
+    }
+
     try {
       const payload = this.jwtService.verify(refresh_token, {
-        secret: process.env.JWT_REFRESH_SECRET,
+        secret: this.getRefreshSecret(),
       });
 
       const user = await this.usersRepository.findOne({
         where: { id: payload.sub } as any,
       });
 
-      if (!user || !user.is_active) {
-        throw new Error('User not found or inactive');
+      if (!user || !user.is_active || !user.refresh_token_hash) {
+        throw new UnauthorizedException('Session expired or revoked');
+      }
+
+      if (user.refresh_token_expires_at && user.refresh_token_expires_at <= new Date()) {
+        throw new UnauthorizedException('Refresh token has expired');
+      }
+
+      const matchesStored = await bcrypt.compare(refresh_token, user.refresh_token_hash);
+      if (!matchesStored) {
+        throw new UnauthorizedException('Refresh token has been revoked');
       }
 
       const { access_token, expires_in } = this.generateAccessToken(user.id, user.company_id);
 
       return { access_token, expires_in };
     } catch (error) {
-      throw new Error('Invalid refresh token');
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      throw new UnauthorizedException('Invalid refresh token');
     }
   }
 
@@ -118,11 +146,11 @@ export class AuthService {
     const { old_password, new_password, confirm_password } = changePasswordDto;
 
     if (new_password !== confirm_password) {
-      throw new Error('Passwords do not match');
+      throw new BadRequestException('Passwords do not match');
     }
 
     if (new_password === old_password) {
-      throw new Error('New password must be different from old password');
+      throw new BadRequestException('New password must be different from old password');
     }
 
     const user = await this.usersRepository.findOne({
@@ -130,13 +158,13 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error('User not found');
+      throw new NotFoundException('User not found');
     }
 
     const isPasswordValid = await bcrypt.compare(old_password, user.password_hash);
 
     if (!isPasswordValid) {
-      throw new Error('Current password is incorrect');
+      throw new UnauthorizedException('Current password is incorrect');
     }
 
     user.password_hash = await bcrypt.hash(new_password, 10);
@@ -152,7 +180,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new Error('User not found');
+      throw new NotFoundException('User not found');
     }
 
     return {
@@ -180,6 +208,14 @@ export class AuthService {
     return { message: 'Logged out successfully' };
   }
 
+  private getRefreshSecret(): string {
+    return (
+      process.env.JWT_REFRESH_SECRET ||
+      process.env.JWT_SECRET ||
+      'your-jwt-refresh-secret-key'
+    );
+  }
+
   private generateTokens(
     userId: string,
     companyId: string,
@@ -188,7 +224,7 @@ export class AuthService {
       ...this.generateAccessToken(userId, companyId),
       refresh_token: this.jwtService.sign(
         { sub: userId, company_id: companyId },
-        { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+        { secret: this.getRefreshSecret(), expiresIn: '7d' },
       ),
     };
   }

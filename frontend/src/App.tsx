@@ -5,9 +5,11 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import CompaniesPage from './pages/CompaniesPage';
 import MillsPage from './pages/MillsPage';
+import WarehousesBranchesPage from './pages/WarehousesBranchesPage';
 import EmployeesPage from './pages/EmployeesPage';
 import RolesPage from './pages/RolesPage';
 import AuditPage from './pages/AuditPage';
+import SystemConfigPage from './pages/SystemConfigPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -16,7 +18,7 @@ import OperationsDashboardPage from './pages/OperationsDashboardPage';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuthStore();
-  return isAuthenticated ? <>{children}</> : <Navigate to="/login" />;
+  return isAuthenticated ? <>{children}</> : <Navigate to="/login" replace />;
 }
 
 function PermissionRoute({
@@ -28,18 +30,27 @@ function PermissionRoute({
   action: string;
   children: React.ReactNode;
 }) {
-  const hasPermission = useAuthStore((state) => state.hasPermission(module, action));
-  return hasPermission ? <>{children}</> : <Navigate to="/dashboard" replace />;
+  const { isAuthenticated, user, isLoading, hasPermission } = useAuthStore();
+
+  // Wait for /auth/me to hydrate user roles on page refresh before redirecting
+  if (isAuthenticated && (!user || isLoading)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-600 text-sm">
+        Loading workspace permissions...
+      </div>
+    );
+  }
+
+  return hasPermission(module, action) ? <>{children}</> : <Navigate to="/dashboard" replace />;
 }
 
 function App() {
   const { loadUser, isAuthenticated } = useAuthStore();
 
   useEffect(() => {
-    // Load user on mount if already authenticated
     if (isAuthenticated) {
       loadUser().catch(() => {
-        // User not found or token invalid
+        // Handled by auth store / interceptor
       });
     }
   }, [isAuthenticated, loadUser]);
@@ -97,6 +108,26 @@ function App() {
           }
         />
         <Route
+          path="/warehouses"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="system_admin" action="view">
+                <WarehousesBranchesPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/system-config"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="system_admin" action="view">
+                <SystemConfigPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
           path="/employees"
           element={
             <PrivateRoute>
@@ -120,7 +151,9 @@ function App() {
           path="/audit"
           element={
             <PrivateRoute>
-              <AuditPage />
+              <PermissionRoute module="audit" action="view">
+                <AuditPage />
+              </PermissionRoute>
             </PrivateRoute>
           }
         />
@@ -164,7 +197,8 @@ function App() {
             </PrivateRoute>
           }
         />
-        <Route path="/" element={<Navigate to="/dashboard" />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );

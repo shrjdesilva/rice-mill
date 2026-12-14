@@ -1,24 +1,34 @@
 import { useEffect, useState } from 'react';
-import { useMillsStore } from '../stores/millsStore';
+import { useMillsStore, type Mill, type MillInput } from '../stores/millsStore';
+import { useAuthStore } from '../hooks/useAuthStore';
+import { CompanyAPI } from '../services/endpoints';
 import type { Column } from '../components/DataTable';
 import { DataTable } from '../components/DataTable';
 import { MillsForm } from '../components/MillsForm';
 import { Modal } from '../components/Modal';
 import { Toast, useToast } from '../components/Toast';
-import type { Mill } from '../stores/millsStore';
 import MainLayout from '../components/MainLayout';
 
 export default function MillsPage() {
-  const { mills, loading, error, page, total, fetchMills, createMill, updateMill, deleteMill, clearError } = useMillsStore();
+  const { mills, loading, error, page, total, fetchMills, createMill, updateMill, deleteMill, clearError } =
+    useMillsStore();
+  const { user } = useAuthStore();
   const { toasts, addToast, removeToast } = useToast();
-  
+
+  const [companies, setCompanies] = useState<Array<{ id: string; name: string }>>([]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isFormLoading, setIsFormLoading] = useState(false);
   const [editingMill, setEditingMill] = useState<Mill | null>(null);
 
   useEffect(() => {
-    fetchMills();
-  }, []);
+    void fetchMills();
+    CompanyAPI.listCompanies()
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : res.data?.data ?? [];
+        setCompanies(list.map((c: any) => ({ id: c.id, name: c.name })));
+      })
+      .catch(() => {});
+  }, [fetchMills]);
 
   const columns: Column<Mill>[] = [
     {
@@ -27,31 +37,35 @@ export default function MillsPage() {
       width: '25%',
     },
     {
-      key: 'location',
-      title: 'Location',
+      key: 'company_name',
+      title: 'Company',
+      width: '20%',
+      render: (value) => value || '—',
+    },
+    {
+      key: 'address',
+      title: 'Address',
       width: '25%',
+      render: (value) => value || '—',
     },
     {
-      key: 'capacity',
-      title: 'Capacity',
+      key: 'phone',
+      title: 'Phone',
       width: '15%',
-      render: (value) => `${value} units`,
-    },
-    {
-      key: 'manager',
-      title: 'Manager',
-      width: '15%',
+      render: (value) => value || '—',
     },
     {
       key: 'status',
       title: 'Status',
-      width: '10%',
+      width: '15%',
       render: (value: string) => (
-        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-          value === 'active'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-gray-100 text-gray-800'
-        }`}>
+        <span
+          className={`px-2 py-1 rounded-full text-xs font-semibold ${
+            value === 'active'
+              ? 'bg-green-100 text-green-800'
+              : 'bg-gray-100 text-gray-800'
+          }`}
+        >
           {value === 'active' ? '✓ Active' : '○ Inactive'}
         </span>
       ),
@@ -72,11 +86,11 @@ export default function MillsPage() {
     setIsFormLoading(true);
     const result = await deleteMill(mill.id);
     setIsFormLoading(false);
-    
+
     if (result.success) {
-      addToast('Mill deleted successfully', 'success');
+      addToast('Mill archived successfully', 'success');
     } else {
-      addToast(result.error || 'Failed to delete mill', 'error');
+      addToast(result.error || 'Failed to archive mill', 'error');
     }
   };
 
@@ -85,9 +99,9 @@ export default function MillsPage() {
     setEditingMill(null);
   };
 
-  const handleFormSubmit = async (formData: any) => {
+  const handleFormSubmit = async (formData: MillInput) => {
     setIsFormLoading(true);
-    
+
     if (editingMill) {
       const result = await updateMill(editingMill.id, formData);
       if (result.success) {
@@ -105,14 +119,13 @@ export default function MillsPage() {
         addToast(result.error || 'Failed to create mill', 'error');
       }
     }
-    
+
     setIsFormLoading(false);
   };
 
   return (
     <MainLayout title="Mills">
       <div className="space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Mill Management</h2>
@@ -126,7 +139,6 @@ export default function MillsPage() {
           </button>
         </div>
 
-        {/* Error Alert */}
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center justify-between">
             <span className="text-sm">{error}</span>
@@ -136,7 +148,6 @@ export default function MillsPage() {
           </div>
         )}
 
-        {/* Data Table */}
         <DataTable<Mill>
           columns={columns}
           data={mills}
@@ -151,7 +162,6 @@ export default function MillsPage() {
         />
       </div>
 
-      {/* Form Modal */}
       <Modal
         isOpen={isFormOpen}
         onClose={handleFormClose}
@@ -160,12 +170,13 @@ export default function MillsPage() {
         <MillsForm
           key={editingMill?.id || 'new-mill'}
           initialData={editingMill || undefined}
+          companies={companies}
+          defaultCompanyId={user?.company_id}
           onSubmit={handleFormSubmit}
           loading={isFormLoading}
         />
       </Modal>
 
-      {/* Toasts */}
       {toasts.map((toast) => (
         <Toast
           key={toast.id}

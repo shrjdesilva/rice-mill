@@ -54,7 +54,7 @@ export class PermissionGuard implements CanActivate {
         AND p.status = 'active'
         AND p.deleted_at IS NULL
        WHERE ur.user_id = ?
-         AND ur.status = 'active'
+         AND ur.status IN ('active', 'temporary_delegated')
         AND ur.deleted_at IS NULL
          AND (ur.valid_from IS NULL OR ur.valid_from <= CURRENT_TIMESTAMP)
          AND (ur.valid_until IS NULL OR ur.valid_until > CURRENT_TIMESTAMP)

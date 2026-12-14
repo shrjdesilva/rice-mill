@@ -113,3 +113,20 @@ export class CreateApprovalAuthorityDto {
   @IsBoolean()
   requires_mfa?: boolean;
 }
+
+export class CheckApprovalAuthorityDto {
+  @IsUUID()
+  user_id: string;
+
+  @IsString()
+  approval_type: string;
+
+  @IsOptional()
+  @IsUUID()
+  scope_id?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Type(() => Number)
+  amount?: number;
+}

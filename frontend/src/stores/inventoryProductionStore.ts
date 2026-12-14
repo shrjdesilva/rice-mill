@@ -171,6 +171,7 @@ interface InventoryProductionState {
   fetchSummary: () => Promise<void>;
   fetchPaddyLots: (params?: {
     page?: number;
+    limit?: number;
     ownership_type?: string;
     status?: string;
   }) => Promise<{ success: boolean; error?: string }>;
@@ -238,7 +239,7 @@ export const useInventoryProductionStore = create<InventoryProductionState>((set
       const page = params.page || 1;
       const res = await InventoryProductionAPI.listPaddyLots({
         page,
-        limit: 10,
+        limit: params.limit || 10,
         ownership_type: params.ownership_type || undefined,
         status: params.status || undefined,
       });

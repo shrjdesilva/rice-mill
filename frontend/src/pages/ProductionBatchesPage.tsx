@@ -71,15 +71,17 @@ export default function ProductionBatchesPage() {
 
   useEffect(() => {
     fetchProductionBatches({ page: 1 });
-    fetchPaddyLots({ page: 1 });
+    fetchPaddyLots({ page: 1, limit: 100 });
     fetchAssignedMills();
   }, []);
 
   useEffect(() => {
     if (mills.length > 0 && !batchForm.mill_id) {
-      setBatchForm((prev) => ({ ...prev, mill_id: mills[0].id }));
+      const selectedMillId = localStorage.getItem('selected_mill_id');
+      const matched = mills.find((m) => m.id === selectedMillId);
+      setBatchForm((prev) => ({ ...prev, mill_id: matched ? matched.id : mills[0].id }));
     }
-  }, [mills]);
+  }, [mills, batchForm.mill_id]);
 
   // Filter eligible lots by ownership to prevent accidental mixing in UI (also enforced on backend)
   const eligibleLots = paddyLots.filter((lot) => {

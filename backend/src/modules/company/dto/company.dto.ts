@@ -125,6 +125,20 @@ export class CreateBranchDto {
   address?: string;
 }
 
+export class UpdateBranchDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @IsOptional()
+  @IsString()
+  status?: string;
+}
+
 export class CreateWarehouseDto {
   @IsString()
   branch_id: string;
@@ -142,4 +156,26 @@ export class CreateWarehouseDto {
   @IsOptional()
   @IsNumber()
   capacity_kg?: number;
+}
+
+export class UpdateWarehouseDto {
+  @IsOptional()
+  @IsString()
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  warehouse_type?: string;
+
+  @IsOptional()
+  @IsString()
+  address?: string;
+
+  @IsOptional()
+  @IsNumber()
+  capacity_kg?: number;
+
+  @IsOptional()
+  @IsString()
+  status?: string;
 }

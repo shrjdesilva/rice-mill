@@ -15,8 +15,13 @@ export default function Sidebar() {
           { path: '/system-admin', label: 'System Admin', icon: '⚙️' },
           { path: '/companies', label: 'Companies', icon: '🏢' },
           { path: '/mills', label: 'Mills', icon: '🏭' },
+          { path: '/warehouses', label: 'Branches & Warehouses', icon: '🏗️' },
           { path: '/roles', label: 'Roles & Permissions', icon: '🔐' },
+          { path: '/system-config', label: 'System Config', icon: '🛠️' },
         ]
+      : []),
+    ...(hasPermission('audit', 'view')
+      ? [{ path: '/audit', label: 'Audit & Approvals', icon: '📋' }]
       : []),
     ...(hasPermission('employees', 'view')
       ? [{ path: '/employees', label: 'Employees', icon: '👥' }]

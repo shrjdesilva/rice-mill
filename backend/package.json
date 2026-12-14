@@ -16,8 +16,6 @@
     "start:prod": "node dist/main",
     "migration:run": "npm run build && node dist/database/run-migrations.js",
     "bootstrap:platform-admin": "npm run build && node dist/database/bootstrap-platform-admin.js",
-    "migration:run": "npm run build && node dist/database/run-migrations.js",
-    "bootstrap:platform-admin": "npm run build && node dist/database/bootstrap-platform-admin.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run",
     "test:watch": "vitest",

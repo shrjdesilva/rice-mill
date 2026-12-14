@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PermissionEntity } from '../roles/entities/role.entity.js';
 import { PermissionService } from './permission.service.js';
+import { ListPermissionsDto } from './dto/permission.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { RequirePermission } from '../auth/decorators/permission.decorator.js';
@@ -14,7 +15,7 @@ export class PermissionController {
   constructor(private permissionService: PermissionService) {}
 
   @Get()
-  async listPermissions(@Query() filters?: any) {
+  async listPermissions(@Query() filters?: ListPermissionsDto) {
     return this.permissionService.listPermissions(filters);
   }
 

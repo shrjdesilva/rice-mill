@@ -35,11 +35,8 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'User logged in successfully' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   @ApiBody({ type: LoginDto })
-  async login(
-    @Body() loginDto: LoginDto,
-    @CurrentUser('companyId') companyId?: string,
-  ) {
-    return this.authService.login(loginDto, companyId);
+  async login(@Body() loginDto: LoginDto) {
+    return this.authService.login(loginDto);
   }
 
   @Post('refresh-token')

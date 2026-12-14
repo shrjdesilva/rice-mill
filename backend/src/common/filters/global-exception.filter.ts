@@ -33,17 +33,22 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       status = exception.getStatus();
       const exceptionResponse = exception.getResponse();
 
-      if (typeof exceptionResponse === 'object') {
-        const exObj = exceptionResponse as any;
-        message = exObj.message || exception.message;
-        error = exObj.error || HttpStatus[status];
+      if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
+        const exObj = exceptionResponse as Record<string, unknown>;
+        message =
+          (exObj.message as string | string[] | undefined) || exception.message;
+        error =
+          (exObj.error as string | undefined) ||
+          HttpStatus[status] ||
+          'Error';
       } else {
-        message = exceptionResponse;
+        message = String(exceptionResponse);
+        error = HttpStatus[status] || 'Error';
       }
-    } else if (exception instanceof Error) {
-      status = HttpStatus.BAD_REQUEST;
-      message = exception.message;
-      error = 'Bad Request';
+    } else {
+      status = HttpStatus.INTERNAL_SERVER_ERROR;
+      message = 'Internal server error';
+      error = 'Internal Server Error';
     }
 
     const errorResponse: ErrorResponse = {

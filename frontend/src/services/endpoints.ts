@@ -200,7 +200,7 @@ export const CompanyAPI = {
 
 // Mills API endpoints
 export const MillAPI = {
-  listMills: () => apiClient.get<AdminDashboardMill[]>('/api/v1/dashboard/admin/mills'),
+  listMills: () => apiClient.get('/api/v1/company/mills'),
 
   getMill: (id: string) => apiClient.get(`/api/v1/company/mills/${id}`),
 
@@ -210,6 +210,42 @@ export const MillAPI = {
     apiClient.put(`/api/v1/company/mills/${id}`, data),
 
   deleteMill: (id: string) => apiClient.delete(`/api/v1/company/mills/${id}`),
+};
+
+// Branches & Warehouses API endpoints (M02-M03)
+export const BranchWarehouseAPI = {
+  listBranches: (mill_id?: string) =>
+    apiClient.get('/api/v1/company/branches', { params: mill_id ? { mill_id } : undefined }),
+
+  createBranch: (data: { mill_id: string; name: string; address?: string }) =>
+    apiClient.post('/api/v1/company/branches', data),
+
+  updateBranch: (id: string, data: { name?: string; address?: string; status?: string }) =>
+    apiClient.put(`/api/v1/company/branches/${id}`, data),
+
+  listWarehouses: (branch_id?: string) =>
+    apiClient.get('/api/v1/company/warehouses', {
+      params: branch_id ? { branch_id } : undefined,
+    }),
+
+  createWarehouse: (data: {
+    branch_id: string;
+    name: string;
+    warehouse_type: string;
+    address?: string;
+    capacity_kg?: number;
+  }) => apiClient.post('/api/v1/company/warehouses', data),
+
+  updateWarehouse: (
+    id: string,
+    data: {
+      name?: string;
+      warehouse_type?: string;
+      address?: string;
+      capacity_kg?: number;
+      status?: string;
+    },
+  ) => apiClient.put(`/api/v1/company/warehouses/${id}`, data),
 };
 
 // Legacy Mills API (kept for backwards compatibility)
@@ -307,15 +343,44 @@ export const DashboardAPI = {
     apiClient.delete(`/api/v1/dashboard/admin/user-roles/${id}`),
 };
 
-// Audit API endpoints
+// Audit & Approvals API endpoints (M07-M08)
 export const AuditAPI = {
-  listLogs: (page = 1, limit = 20) =>
-    apiClient.get('/audit', { params: { page, limit } }),
+  listLogs: (params?: {
+    page?: number;
+    limit?: number;
+    entity_type?: string;
+    action?: string;
+    search?: string;
+  }) => apiClient.get('/api/v1/audit/logs', { params }),
 
-  exportLogs: (format = 'csv') =>
-    apiClient.get(`/audit/export?format=${format}`),
+  listApprovals: (params?: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    workflow_type?: string;
+  }) => apiClient.get('/api/v1/audit/approvals', { params }),
 
-  getLog: (id: string) => apiClient.get(`/audit/${id}`),
+  approveWorkflow: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/audit/approvals/${id}/approve`, { reason }),
+
+  rejectWorkflow: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/audit/approvals/${id}/reject`, { reason }),
+};
+
+// System Configuration API endpoints (M09)
+export const SystemConfigAPI = {
+  listConfigs: (params?: { category?: string; mill_id?: string }) =>
+    apiClient.get('/api/v1/system-config', { params }),
+
+  upsertConfig: (data: {
+    category: string;
+    config_key: string;
+    config_value: Record<string, unknown> | string | number | boolean;
+    mill_id?: string;
+    description?: string;
+  }) => apiClient.put('/api/v1/system-config', data),
+
+  seedDefaults: () => apiClient.post('/api/v1/system-config/seed-defaults'),
 };
 
 // User/Profile API

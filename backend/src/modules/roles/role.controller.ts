@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Body, Param, Put, UseGuards } from '@nestjs/common';
 import { RoleService } from './role.service.js';
-import { CreateRoleDto, UpdateRoleDto, AssignRoleToUserDto, DelegateRoleDto, CreateApprovalAuthorityDto } from './dto/role.dto.js';
+import { CreateRoleDto, UpdateRoleDto, AssignRoleToUserDto, DelegateRoleDto, CreateApprovalAuthorityDto, CheckApprovalAuthorityDto } from './dto/role.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import { RequirePermission } from '../auth/decorators/permission.decorator.js';
@@ -76,7 +76,7 @@ export class RoleController {
   }
 
   @Post('check-approval')
-  async checkApprovalAuthority(@Body() body: { user_id: string; approval_type: string; scope_id?: string; amount?: number }) {
+  async checkApprovalAuthority(@Body() body: CheckApprovalAuthorityDto) {
     const canApprove = await this.roleService.canApprove(body.user_id, body.approval_type, body.scope_id, body.amount);
     return { can_approve: canApprove };
   }

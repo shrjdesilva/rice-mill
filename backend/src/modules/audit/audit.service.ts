@@ -1,7 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AuditLogEntity, ApprovalWorkflowEntity, ApiAuditTrailEntity } from './entities/audit.entity.js';
+import {
+  AuditLogEntity,
+  ApprovalWorkflowEntity,
+  ApiAuditTrailEntity,
+} from './entities/audit.entity.js';
+import { ListApprovalWorkflowsDto, ListAuditLogsDto } from './dto/audit.dto.js';
 
 @Injectable()
 export class AuditService {
@@ -33,6 +43,45 @@ export class AuditService {
     });
 
     return this.auditLogRepository.save(auditLog);
+  }
+
+  async listAuditLogs(filters: ListAuditLogsDto = {}): Promise<{
+    data: AuditLogEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 25;
+
+    const qb = this.auditLogRepository
+      .createQueryBuilder('log')
+      .leftJoinAndSelect('log.user', 'user')
+      .orderBy('log.timestamp', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    if (filters.entity_type?.trim()) {
+      qb.andWhere('log.entity_type = :entityType', {
+        entityType: filters.entity_type.trim(),
+      });
+    }
+    if (filters.action?.trim()) {
+      qb.andWhere('log.action = :action', { action: filters.action.trim() });
+    }
+    if (filters.user_id?.trim()) {
+      qb.andWhere('log.user_id = :userId', { userId: filters.user_id.trim() });
+    }
+    if (filters.search?.trim()) {
+      const q = `%${filters.search.trim()}%`;
+      qb.andWhere(
+        '(log.action LIKE :q OR log.entity_type LIKE :q OR log.entity_id LIKE :q OR log.reason LIKE :q OR user.email LIKE :q)',
+        { q },
+      );
+    }
+
+    const [data, total] = await qb.getManyAndCount();
+    return { data, total, page, limit };
   }
 
   async getAuditHistory(entityType: string, entityId: string): Promise<AuditLogEntity[]> {
@@ -71,6 +120,36 @@ export class AuditService {
     return this.approvalWorkflowRepository.save(workflow);
   }
 
+  async listApprovalWorkflows(filters: ListApprovalWorkflowsDto = {}): Promise<{
+    data: ApprovalWorkflowEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const page = filters.page ?? 1;
+    const limit = filters.limit ?? 25;
+
+    const qb = this.approvalWorkflowRepository
+      .createQueryBuilder('wf')
+      .leftJoinAndSelect('wf.submitted_by_user', 'submittedBy')
+      .leftJoinAndSelect('wf.assigned_to_user', 'assignedTo')
+      .orderBy('wf.submitted_at', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    if (filters.status?.trim()) {
+      qb.andWhere('wf.status = :status', { status: filters.status.trim() });
+    }
+    if (filters.workflow_type?.trim()) {
+      qb.andWhere('wf.workflow_type = :workflowType', {
+        workflowType: filters.workflow_type.trim(),
+      });
+    }
+
+    const [data, total] = await qb.getManyAndCount();
+    return { data, total, page, limit };
+  }
+
   async getPendingApprovals(assignedToUserId: string): Promise<ApprovalWorkflowEntity[]> {
     return this.approvalWorkflowRepository.find({
       where: {
@@ -82,36 +161,88 @@ export class AuditService {
     });
   }
 
-  async approveWorkflow(workflowId: string, approvalReason: string): Promise<ApprovalWorkflowEntity> {
+  async approveWorkflow(
+    workflowId: string,
+    approvalReason: string,
+    actorUserId?: string,
+  ): Promise<ApprovalWorkflowEntity> {
     const workflow = await this.approvalWorkflowRepository.findOneBy({
       id: workflowId,
     } as any);
 
     if (!workflow) {
-      throw new Error('Approval workflow not found');
+      throw new NotFoundException('Approval workflow not found');
+    }
+
+    if (workflow.status !== 'pending') {
+      throw new BadRequestException('Only pending approval workflows can be approved');
+    }
+
+    if (actorUserId && workflow.submitted_by === actorUserId) {
+      throw new ForbiddenException('Segregation of duties: submitter cannot self-approve');
     }
 
     workflow.status = 'approved';
     workflow.approval_reason = approvalReason;
     workflow.approved_at = new Date();
 
-    return this.approvalWorkflowRepository.save(workflow);
+    const saved = await this.approvalWorkflowRepository.save(workflow);
+
+    if (actorUserId) {
+      await this.logAction({
+        user_id: actorUserId,
+        action: 'APPROVAL_APPROVED',
+        entity_type: workflow.entity_type,
+        entity_id: workflow.entity_id,
+        approval_id: workflow.id,
+        reason: approvalReason,
+        new_values: { status: 'approved', workflow_type: workflow.workflow_type },
+      });
+    }
+
+    return saved;
   }
 
-  async rejectWorkflow(workflowId: string, approvalReason: string): Promise<ApprovalWorkflowEntity> {
+  async rejectWorkflow(
+    workflowId: string,
+    approvalReason: string,
+    actorUserId?: string,
+  ): Promise<ApprovalWorkflowEntity> {
     const workflow = await this.approvalWorkflowRepository.findOneBy({
       id: workflowId,
     } as any);
 
     if (!workflow) {
-      throw new Error('Approval workflow not found');
+      throw new NotFoundException('Approval workflow not found');
+    }
+
+    if (workflow.status !== 'pending') {
+      throw new BadRequestException('Only pending approval workflows can be rejected');
+    }
+
+    if (actorUserId && workflow.submitted_by === actorUserId) {
+      throw new ForbiddenException('Segregation of duties: submitter cannot self-review');
     }
 
     workflow.status = 'rejected';
     workflow.approval_reason = approvalReason;
     workflow.rejected_at = new Date();
 
-    return this.approvalWorkflowRepository.save(workflow);
+    const saved = await this.approvalWorkflowRepository.save(workflow);
+
+    if (actorUserId) {
+      await this.logAction({
+        user_id: actorUserId,
+        action: 'APPROVAL_REJECTED',
+        entity_type: workflow.entity_type,
+        entity_id: workflow.entity_id,
+        approval_id: workflow.id,
+        reason: approvalReason,
+        new_values: { status: 'rejected', workflow_type: workflow.workflow_type },
+      });
+    }
+
+    return saved;
   }
 
   async logApiCall(apiData: {

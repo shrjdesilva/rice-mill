@@ -72,8 +72,8 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-gray-600 mt-4">
-          Don't have an account? <a href="/register" className="text-indigo-600 hover:underline">Register here</a>
+        <p className="text-center text-xs text-gray-500 mt-4">
+          User accounts and mill access are provisioned by your System Administrator.
         </p>
       </div>
     </div>

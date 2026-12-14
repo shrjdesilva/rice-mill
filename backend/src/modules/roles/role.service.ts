@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { RoleEntity, PermissionEntity, UserRoleEntity, ApprovalAuthorityEntity } from './entities/role.entity.js';
 import { UserEntity } from '../auth/entities/user.entity.js';
 import { CreateRoleDto, UpdateRoleDto, AssignRoleToUserDto, DelegateRoleDto, CreateApprovalAuthorityDto } from './dto/role.dto.js';
@@ -33,7 +33,9 @@ export class RoleService {
 
     let permissions: PermissionEntity[] = [];
     if (createRoleDto.permission_ids && createRoleDto.permission_ids.length > 0) {
-      permissions = await this.permissionRepository.findByIds(createRoleDto.permission_ids);
+      permissions = await this.permissionRepository.findBy({
+        id: In(createRoleDto.permission_ids),
+      });
     }
 
     const role = this.roleRepository.create({
@@ -73,7 +75,12 @@ export class RoleService {
 
     let permissions = role.permissions;
     if (updateRoleDto.permission_ids) {
-      permissions = await this.permissionRepository.findByIds(updateRoleDto.permission_ids);
+      permissions =
+        updateRoleDto.permission_ids.length > 0
+          ? await this.permissionRepository.findBy({
+              id: In(updateRoleDto.permission_ids),
+            })
+          : [];
     }
 
     Object.assign(role, { ...updateRoleDto, permissions });
@@ -132,6 +139,9 @@ export class RoleService {
     }
 
     const role = await this.getRoleById(delegateRoleDto.role_id);
+    if (user.company_id !== role.company_id) {
+      throw new ConflictException('User and role must belong to the same company');
+    }
 
     const userRole = this.userRoleRepository.create({
       user_id: delegateRoleDto.user_id,
@@ -165,10 +175,19 @@ export class RoleService {
   }
 
   async getUserRoles(userId: string): Promise<UserRoleEntity[]> {
-    return this.userRoleRepository.find({
-      where: { user_id: userId, status: 'active' } as any,
+    const now = new Date();
+    const assignments = await this.userRoleRepository.find({
+      where: {
+        user_id: userId,
+        status: In(['active', 'temporary_delegated']),
+      } as any,
       relations: ['role', 'role.permissions'],
     });
+    return assignments.filter(
+      (assignment) =>
+        (!assignment.valid_from || assignment.valid_from <= now) &&
+        (!assignment.valid_until || assignment.valid_until > now),
+    );
   }
 
   // Approval authority management

@@ -223,7 +223,7 @@ export class EmployeeService {
       department_id: department.id,
       status: 'active',
     });
-    if (!designation) {
+    if (!designation || designation.department_id !== department.id) {
       throw new NotFoundException(
         'Designation not found in the selected department',
       );

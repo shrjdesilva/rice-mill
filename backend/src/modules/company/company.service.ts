@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, ConflictException, BadRequestException }
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CompanyEntity, MillEntity, BranchEntity, WarehouseEntity } from './entities/company.entity.js';
-import { CreateCompanyDto, UpdateCompanyDto, CreateMillDto, UpdateMillDto, CreateBranchDto, CreateWarehouseDto } from './dto/company.dto.js';
+import { CreateCompanyDto, UpdateCompanyDto, CreateMillDto, UpdateMillDto, CreateBranchDto, UpdateBranchDto, CreateWarehouseDto, UpdateWarehouseDto } from './dto/company.dto.js';
 
 @Injectable()
 export class CompanyService {
@@ -65,7 +65,22 @@ export class CompanyService {
     return this.companyRepository.save(company);
   }
 
+  async deleteCompany(id: string): Promise<{ message: string }> {
+    const company = await this.getCompanyById(id);
+    company.status = 'inactive';
+    await this.companyRepository.save(company);
+    await this.companyRepository.softRemove(company);
+    return { message: 'Company deactivated and archived' };
+  }
+
   // Mill operations
+  async listMills(): Promise<MillEntity[]> {
+    return this.millRepository.find({
+      relations: ['company', 'branches'],
+      order: { name: 'ASC' },
+    });
+  }
+
   async createMill(createMillDto: CreateMillDto): Promise<MillEntity> {
     const company = await this.getCompanyById(createMillDto.company_id);
 
@@ -75,6 +90,20 @@ export class CompanyService {
     });
 
     return this.millRepository.save(mill);
+  }
+
+  async updateMill(id: string, updateMillDto: UpdateMillDto): Promise<MillEntity> {
+    const mill = await this.getMillById(id);
+    Object.assign(mill, updateMillDto);
+    return this.millRepository.save(mill);
+  }
+
+  async deleteMill(id: string): Promise<{ message: string }> {
+    const mill = await this.getMillById(id);
+    mill.status = 'inactive';
+    await this.millRepository.save(mill);
+    await this.millRepository.softRemove(mill);
+    return { message: 'Mill deactivated and archived' };
   }
 
   async getMillById(id: string): Promise<MillEntity> {
@@ -98,6 +127,14 @@ export class CompanyService {
   }
 
   // Branch operations
+  async listBranches(millId?: string): Promise<BranchEntity[]> {
+    return this.branchRepository.find({
+      where: millId ? ({ mill_id: millId } as any) : undefined,
+      relations: ['mill', 'warehouses'],
+      order: { name: 'ASC' },
+    });
+  }
+
   async createBranch(createBranchDto: CreateBranchDto): Promise<BranchEntity> {
     const mill = await this.getMillById(createBranchDto.mill_id);
 
@@ -106,6 +143,12 @@ export class CompanyService {
       mill,
     });
 
+    return this.branchRepository.save(branch);
+  }
+
+  async updateBranch(id: string, updateBranchDto: UpdateBranchDto): Promise<BranchEntity> {
+    const branch = await this.getBranchById(id);
+    Object.assign(branch, updateBranchDto);
     return this.branchRepository.save(branch);
   }
 
@@ -123,6 +166,14 @@ export class CompanyService {
   }
 
   // Warehouse operations
+  async listWarehouses(branchId?: string): Promise<WarehouseEntity[]> {
+    return this.warehouseRepository.find({
+      where: branchId ? ({ branch_id: branchId } as any) : undefined,
+      relations: ['branch', 'branch.mill'],
+      order: { name: 'ASC' },
+    });
+  }
+
   async createWarehouse(createWarehouseDto: CreateWarehouseDto): Promise<WarehouseEntity> {
     const branch = await this.getBranchById(createWarehouseDto.branch_id);
 
@@ -131,6 +182,15 @@ export class CompanyService {
       branch,
     });
 
+    return this.warehouseRepository.save(warehouse);
+  }
+
+  async updateWarehouse(
+    id: string,
+    updateWarehouseDto: UpdateWarehouseDto,
+  ): Promise<WarehouseEntity> {
+    const warehouse = await this.getWarehouseById(id);
+    Object.assign(warehouse, updateWarehouseDto);
     return this.warehouseRepository.save(warehouse);
   }
 

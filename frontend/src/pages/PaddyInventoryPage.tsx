@@ -70,9 +70,11 @@ export default function PaddyInventoryPage() {
 
   useEffect(() => {
     if (mills.length > 0 && !lotForm.mill_id) {
-      setLotForm((prev) => ({ ...prev, mill_id: mills[0].id }));
+      const selectedMillId = localStorage.getItem('selected_mill_id');
+      const matched = mills.find((m) => m.id === selectedMillId);
+      setLotForm((prev) => ({ ...prev, mill_id: matched ? matched.id : mills[0].id }));
     }
-  }, [mills]);
+  }, [mills, lotForm.mill_id]);
 
   const handleFilterChange = (ownership: string) => {
     setOwnershipFilter(ownership);
