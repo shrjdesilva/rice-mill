@@ -56,10 +56,8 @@ export default function Sidebar() {
         hasPermission('production', 'view')
           ? [{ path: '/production-batches', label: 'Production Batches', icon: '⚙️' }]
           : []),
-        ...(hasPermission('operations_dashboard', 'view') &&
-        hasPermission('production', 'view') &&
-        hasPermission('finished_goods', 'view')
-          ? [{ path: '/finished-goods-quality', label: 'Finished Goods & QC', icon: '✓' }]
+        ...(hasPermission('finished_goods', 'view')
+          ? [{ path: '/finished-goods-quality', label: 'Packaging & Finished Goods', icon: '📦' }]
           : []),
         ...(hasPermission('production', 'view')
           ? [

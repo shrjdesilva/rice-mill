@@ -247,12 +247,8 @@ function App() {
             path="/finished-goods-quality"
             element={
               <PrivateRoute>
-                <PermissionRoute module="operations_dashboard" action="view">
-                  <PermissionRoute module="production" action="view">
-                    <PermissionRoute module="finished_goods" action="view">
-                      <FinishedGoodsQualityPage />
-                    </PermissionRoute>
-                  </PermissionRoute>
+                <PermissionRoute module="finished_goods" action="view">
+                  <FinishedGoodsQualityPage />
                 </PermissionRoute>
               </PrivateRoute>
             }
