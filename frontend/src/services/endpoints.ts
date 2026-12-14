@@ -599,6 +599,32 @@ export const FinanceAPI = {
   getBiOverview: () => apiClient.get('/api/v1/finance/bi-overview'),
 };
 
+// Phase 9: Suppliers, Maintenance & Utilities API endpoints (M17, M26, M27)
+export const OperationsSupportAPI = {
+  listSuppliers: () => apiClient.get('/api/v1/operations-support/suppliers'),
+  createSupplier: (data: any) => apiClient.post('/api/v1/operations-support/suppliers', data),
+  listPurchaseOrders: () => apiClient.get('/api/v1/operations-support/purchase-orders'),
+  createPurchaseOrder: (data: any) =>
+    apiClient.post('/api/v1/operations-support/purchase-orders', data),
+  approvePurchaseOrder: (id: string) =>
+    apiClient.post(`/api/v1/operations-support/purchase-orders/${id}/approve`),
+  threeWayMatch: (id: string, data: { grn_received_amount_lkr: number; invoiced_amount_lkr: number }) =>
+    apiClient.post(`/api/v1/operations-support/purchase-orders/${id}/three-way-match`, data),
+
+  listMachines: () => apiClient.get('/api/v1/operations-support/machines'),
+  createMachine: (data: any) => apiClient.post('/api/v1/operations-support/machines', data),
+  listWorkOrders: () => apiClient.get('/api/v1/operations-support/work-orders'),
+  createWorkOrder: (data: any) => apiClient.post('/api/v1/operations-support/work-orders', data),
+  completeWorkOrder: (id: string, data: any) =>
+    apiClient.post(`/api/v1/operations-support/work-orders/${id}/complete`, data),
+
+  listUtilities: (mill_id?: string) =>
+    apiClient.get('/api/v1/operations-support/utilities', {
+      params: mill_id ? { mill_id } : undefined,
+    }),
+  recordUtility: (data: any) => apiClient.post('/api/v1/operations-support/utilities', data),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),

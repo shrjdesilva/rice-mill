@@ -51,7 +51,10 @@ export default function Sidebar() {
       ? [{ path: '/finished-goods-quality', label: 'Finished Goods & QC', icon: '📦' }]
       : []),
     ...(hasPermission('production', 'view')
-      ? [{ path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' }]
+      ? [
+          { path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' },
+          { path: '/operations-support', label: 'Suppliers, Maint & Util', icon: '🔧' },
+        ]
       : []),
     ...(hasPermission('sales', 'view')
       ? [
