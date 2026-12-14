@@ -33,13 +33,13 @@ export class HrPlanningController {
   @Get('attendance')
   @RequirePermission('employees', 'view')
   listAttendance(@Request() req: any, @Query('mill_id') millId?: string) {
-    return this.service.listAttendance(req.user.company_id, millId);
+    return this.service.listAttendance((req.user.companyId || req.user.company_id), millId);
   }
 
   @Post('attendance')
   @RequirePermission('employees', 'edit')
   recordAttendance(@Request() req: any, @Body() dto: RecordAttendanceDto) {
-    return this.service.recordAttendance(req.user.company_id, req.user.id, dto);
+    return this.service.recordAttendance((req.user.companyId || req.user.company_id), (req.user.userId || req.user.id), dto);
   }
 
   // ==================== Leave Requests ====================
@@ -47,25 +47,25 @@ export class HrPlanningController {
   @Get('leaves')
   @RequirePermission('employees', 'view')
   listLeaves(@Request() req: any) {
-    return this.service.listLeaves(req.user.company_id);
+    return this.service.listLeaves((req.user.companyId || req.user.company_id));
   }
 
   @Post('leaves')
   @RequirePermission('employees', 'create')
   createLeave(@Request() req: any, @Body() dto: CreateLeaveRequestDto) {
-    return this.service.createLeaveRequest(req.user.company_id, req.user.id, dto);
+    return this.service.createLeaveRequest((req.user.companyId || req.user.company_id), (req.user.userId || req.user.id), dto);
   }
 
   @Post('leaves/:id/approve')
   @RequirePermission('employees', 'edit')
   approveLeave(@Request() req: any, @Param('id') id: string) {
-    return this.service.approveLeaveRequest(req.user.company_id, id, req.user.id);
+    return this.service.approveLeaveRequest((req.user.companyId || req.user.company_id), id, (req.user.userId || req.user.id));
   }
 
   @Post('leaves/:id/reject')
   @RequirePermission('employees', 'edit')
   rejectLeave(@Request() req: any, @Param('id') id: string) {
-    return this.service.rejectLeaveRequest(req.user.company_id, id, req.user.id);
+    return this.service.rejectLeaveRequest((req.user.companyId || req.user.company_id), id, (req.user.userId || req.user.id));
   }
 
   // ==================== Payroll Runs ====================
@@ -73,25 +73,25 @@ export class HrPlanningController {
   @Get('payroll')
   @RequirePermission('finance', 'view')
   listPayroll(@Request() req: any, @Query('pay_period') payPeriod?: string) {
-    return this.service.listPayrollRuns(req.user.company_id, payPeriod);
+    return this.service.listPayrollRuns((req.user.companyId || req.user.company_id), payPeriod);
   }
 
   @Post('payroll')
   @RequirePermission('finance', 'post')
   createPayroll(@Request() req: any, @Body() dto: CreatePayrollRunDto) {
-    return this.service.createPayrollRun(req.user.company_id, req.user.id, dto);
+    return this.service.createPayrollRun((req.user.companyId || req.user.company_id), (req.user.userId || req.user.id), dto);
   }
 
   @Post('payroll/:id/approve')
   @RequirePermission('finance', 'approve')
   approvePayroll(@Request() req: any, @Param('id') id: string) {
-    return this.service.approvePayrollRun(req.user.company_id, id, req.user.id);
+    return this.service.approvePayrollRun((req.user.companyId || req.user.company_id), id, (req.user.userId || req.user.id));
   }
 
   @Post('payroll/:id/mark-paid')
   @RequirePermission('finance', 'approve')
   markPaid(@Request() req: any, @Param('id') id: string) {
-    return this.service.markPayrollPaid(req.user.company_id, id);
+    return this.service.markPayrollPaid((req.user.companyId || req.user.company_id), id);
   }
 
   // ==================== M21 Production Schedules ====================
@@ -99,13 +99,13 @@ export class HrPlanningController {
   @Get('schedules')
   @RequirePermission('production', 'view')
   listSchedules(@Request() req: any, @Query('mill_id') millId?: string) {
-    return this.service.listSchedules(req.user.company_id, millId);
+    return this.service.listSchedules((req.user.companyId || req.user.company_id), millId);
   }
 
   @Post('schedules')
   @RequirePermission('production', 'create')
   createSchedule(@Request() req: any, @Body() dto: CreateProductionScheduleDto) {
-    return this.service.createSchedule(req.user.company_id, req.user.id, dto);
+    return this.service.createSchedule((req.user.companyId || req.user.company_id), (req.user.userId || req.user.id), dto);
   }
 
   @Post('schedules/:id/complete')
@@ -115,6 +115,6 @@ export class HrPlanningController {
     @Param('id') id: string,
     @Body() dto: CompleteProductionScheduleDto,
   ) {
-    return this.service.completeSchedule(req.user.company_id, id, dto);
+    return this.service.completeSchedule((req.user.companyId || req.user.company_id), id, dto);
   }
 }
