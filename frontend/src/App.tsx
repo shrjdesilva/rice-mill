@@ -16,6 +16,7 @@ import ProcurementPage from './pages/ProcurementPage';
 import FarmerSettlementsPage from './pages/FarmerSettlementsPage';
 import DryingCostingByProductsPage from './pages/DryingCostingByProductsPage';
 import CommercialMasterPage from './pages/CommercialMasterPage';
+import SalesCreditPage from './pages/SalesCreditPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -259,6 +260,16 @@ function App() {
             <PrivateRoute>
               <PermissionRoute module="sales" action="view">
                 <CommercialMasterPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/sales-credit"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="sales" action="view">
+                <SalesCreditPage />
               </PermissionRoute>
             </PrivateRoute>
           }

@@ -547,6 +547,42 @@ export const CommercialAPI = {
   recordVisit: (data: any) => apiClient.post('/api/v1/commercial/visits', data),
 };
 
+// Phase 7: Sales Orders, Invoices, Deliveries, Returns & Credit Collections (M31-M35)
+export const SalesCreditAPI = {
+  listOrders: () => apiClient.get('/api/v1/sales-credit/orders'),
+  createOrder: (data: any) => apiClient.post('/api/v1/sales-credit/orders', data),
+  approveCreditException: (id: string, notes: string) =>
+    apiClient.post(`/api/v1/sales-credit/orders/${id}/approve-credit`, { notes }),
+  createInvoiceFromOrder: (orderId: string) =>
+    apiClient.post(`/api/v1/sales-credit/orders/${orderId}/invoice`),
+
+  listInvoices: (shop_id?: string) =>
+    apiClient.get('/api/v1/sales-credit/invoices', { params: shop_id ? { shop_id } : undefined }),
+
+  listDeliveries: () => apiClient.get('/api/v1/sales-credit/deliveries'),
+  createDelivery: (data: any) => apiClient.post('/api/v1/sales-credit/deliveries', data),
+  confirmPod: (id: string, pod_receiver_name: string) =>
+    apiClient.post(`/api/v1/sales-credit/deliveries/${id}/pod`, { pod_receiver_name }),
+
+  listReturns: () => apiClient.get('/api/v1/sales-credit/returns'),
+  createReturn: (data: any) => apiClient.post('/api/v1/sales-credit/returns', data),
+  quarantineReturn: (id: string) =>
+    apiClient.post(`/api/v1/sales-credit/returns/${id}/quarantine`),
+  issueCreditNote: (id: string, data: any) =>
+    apiClient.post(`/api/v1/sales-credit/returns/${id}/credit-note`, data),
+
+  listReceipts: (shop_id?: string) =>
+    apiClient.get('/api/v1/sales-credit/receipts', { params: shop_id ? { shop_id } : undefined }),
+  recordReceipt: (data: any) => apiClient.post('/api/v1/sales-credit/receipts', data),
+  allocateReceipt: (id: string, data: { invoice_id: string; allocated_amount_lkr: number }) =>
+    apiClient.post(`/api/v1/sales-credit/receipts/${id}/allocate`, data),
+  bounceCheque: (id: string, bounced_reason: string) =>
+    apiClient.post(`/api/v1/sales-credit/receipts/${id}/bounce`, { bounced_reason }),
+
+  getCustomerLedger: (shopId: string) =>
+    apiClient.get(`/api/v1/sales-credit/shops/${shopId}/ledger`),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),

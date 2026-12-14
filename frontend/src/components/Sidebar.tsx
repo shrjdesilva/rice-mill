@@ -54,7 +54,10 @@ export default function Sidebar() {
       ? [{ path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' }]
       : []),
     ...(hasPermission('sales', 'view')
-      ? [{ path: '/commercial', label: 'Products, Shops & Field', icon: '🏪' }]
+      ? [
+          { path: '/commercial', label: 'Products, Shops & Field', icon: '🏪' },
+          { path: '/sales-credit', label: 'Sales, Returns & Credit', icon: '🧾' },
+        ]
       : []),
   ];
 
