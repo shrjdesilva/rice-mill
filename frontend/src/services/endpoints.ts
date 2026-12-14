@@ -583,6 +583,22 @@ export const SalesCreditAPI = {
     apiClient.get(`/api/v1/sales-credit/shops/${shopId}/ledger`),
 };
 
+// Phase 8: Double-Entry Finance, Accounting & Management BI API endpoints (M36)
+export const FinanceAPI = {
+  listAccounts: () => apiClient.get('/api/v1/finance/accounts'),
+  createAccount: (data: any) => apiClient.post('/api/v1/finance/accounts', data),
+  seedStarterCoa: () => apiClient.post('/api/v1/finance/accounts/seed-starter'),
+
+  listJournals: () => apiClient.get('/api/v1/finance/journals'),
+  createJournal: (data: any) => apiClient.post('/api/v1/finance/journals', data),
+  postJournal: (id: string) => apiClient.post(`/api/v1/finance/journals/${id}/post`),
+  reverseJournal: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/finance/journals/${id}/reverse`, { reason }),
+
+  getFinancialStatements: () => apiClient.get('/api/v1/finance/statements'),
+  getBiOverview: () => apiClient.get('/api/v1/finance/bi-overview'),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),

@@ -23,6 +23,7 @@ import { FarmerSettlementModule } from './modules/farmer-settlements/farmer-sett
 import { DryingCostingByProductsModule } from './modules/drying-costing-byproducts/drying-costing-byproducts.module.js';
 import { CommercialMasterModule } from './modules/commercial-master/commercial-master.module.js';
 import { SalesCreditModule } from './modules/sales-credit/sales-credit.module.js';
+import { FinanceModule } from './modules/finance/finance.module.js';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { SalesCreditModule } from './modules/sales-credit/sales-credit.module.js
     DryingCostingByProductsModule,
     CommercialMasterModule,
     SalesCreditModule,
+    FinanceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

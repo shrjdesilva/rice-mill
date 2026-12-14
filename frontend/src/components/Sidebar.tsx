@@ -59,6 +59,9 @@ export default function Sidebar() {
           { path: '/sales-credit', label: 'Sales, Returns & Credit', icon: '🧾' },
         ]
       : []),
+    ...(hasPermission('finance', 'view')
+      ? [{ path: '/finance', label: 'Finance & BI', icon: '📒' }]
+      : []),
   ];
 
   const isActive = (path: string) => location.pathname === path;
