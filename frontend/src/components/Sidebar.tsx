@@ -50,6 +50,9 @@ export default function Sidebar() {
     hasPermission('finished_goods', 'view')
       ? [{ path: '/finished-goods-quality', label: 'Finished Goods & QC', icon: '📦' }]
       : []),
+    ...(hasPermission('production', 'view')
+      ? [{ path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' }]
+      : []),
   ];
 
   const isActive = (path: string) => location.pathname === path;

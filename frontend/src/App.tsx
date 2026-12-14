@@ -14,6 +14,7 @@ import FarmersPage from './pages/FarmersPage';
 import PaddyVarietiesPricingPage from './pages/PaddyVarietiesPricingPage';
 import ProcurementPage from './pages/ProcurementPage';
 import FarmerSettlementsPage from './pages/FarmerSettlementsPage';
+import DryingCostingByProductsPage from './pages/DryingCostingByProductsPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -237,6 +238,16 @@ function App() {
                     <FinishedGoodsQualityPage />
                   </PermissionRoute>
                 </PermissionRoute>
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/drying-costing-byproducts"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="production" action="view">
+                <DryingCostingByProductsPage />
               </PermissionRoute>
             </PrivateRoute>
           }

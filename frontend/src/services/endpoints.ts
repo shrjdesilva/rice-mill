@@ -501,6 +501,32 @@ export const FarmerSettlementsAPI = {
     apiClient.get(`/api/v1/farmer-settlements/farmers/${farmerId}/ledger`),
 };
 
+// Phase 5: Drying, Production Costing & By-Products API endpoints (M19, M20, M23)
+export const DryingCostingByProductsAPI = {
+  listDryingBatches: (mill_id?: string) =>
+    apiClient.get('/api/v1/drying-costing-byproducts/drying-batches', {
+      params: mill_id ? { mill_id } : undefined,
+    }),
+  createDryingBatch: (data: any) =>
+    apiClient.post('/api/v1/drying-costing-byproducts/drying-batches', data),
+  completeDryingBatch: (id: string, data: any) =>
+    apiClient.post(`/api/v1/drying-costing-byproducts/drying-batches/${id}/complete`, data),
+
+  listBatchCosts: (mill_id?: string) =>
+    apiClient.get('/api/v1/drying-costing-byproducts/batch-costs', {
+      params: mill_id ? { mill_id } : undefined,
+    }),
+  upsertBatchCost: (data: any) =>
+    apiClient.put('/api/v1/drying-costing-byproducts/batch-costs', data),
+
+  listByProducts: (params?: { mill_id?: string; ownership_type?: string }) =>
+    apiClient.get('/api/v1/drying-costing-byproducts/byproducts', { params }),
+  createByProduct: (data: any) =>
+    apiClient.post('/api/v1/drying-costing-byproducts/byproducts', data),
+  dispatchByProduct: (id: string, data: { quantity_kg: number; disposition: string; notes?: string }) =>
+    apiClient.post(`/api/v1/drying-costing-byproducts/byproducts/${id}/dispatch`, data),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),
