@@ -15,6 +15,7 @@ import PaddyVarietiesPricingPage from './pages/PaddyVarietiesPricingPage';
 import ProcurementPage from './pages/ProcurementPage';
 import FarmerSettlementsPage from './pages/FarmerSettlementsPage';
 import DryingCostingByProductsPage from './pages/DryingCostingByProductsPage';
+import CommercialMasterPage from './pages/CommercialMasterPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -248,6 +249,16 @@ function App() {
             <PrivateRoute>
               <PermissionRoute module="production" action="view">
                 <DryingCostingByProductsPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/commercial"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="sales" action="view">
+                <CommercialMasterPage />
               </PermissionRoute>
             </PrivateRoute>
           }

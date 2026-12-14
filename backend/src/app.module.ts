@@ -21,6 +21,7 @@ import { PaddyPricingModule } from './modules/paddy-pricing/paddy-pricing.module
 import { ProcurementModule } from './modules/procurement/procurement.module.js';
 import { FarmerSettlementModule } from './modules/farmer-settlements/farmer-settlement.module.js';
 import { DryingCostingByProductsModule } from './modules/drying-costing-byproducts/drying-costing-byproducts.module.js';
+import { CommercialMasterModule } from './modules/commercial-master/commercial-master.module.js';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { DryingCostingByProductsModule } from './modules/drying-costing-byproduc
     ProcurementModule,
     FarmerSettlementModule,
     DryingCostingByProductsModule,
+    CommercialMasterModule,
   ],
   controllers: [AppController],
   providers: [AppService],

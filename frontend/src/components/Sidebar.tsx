@@ -53,6 +53,9 @@ export default function Sidebar() {
     ...(hasPermission('production', 'view')
       ? [{ path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' }]
       : []),
+    ...(hasPermission('sales', 'view')
+      ? [{ path: '/commercial', label: 'Products, Shops & Field', icon: '🏪' }]
+      : []),
   ];
 
   const isActive = (path: string) => location.pathname === path;

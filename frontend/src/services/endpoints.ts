@@ -527,6 +527,26 @@ export const DryingCostingByProductsAPI = {
     apiClient.post(`/api/v1/drying-costing-byproducts/byproducts/${id}/dispatch`, data),
 };
 
+// Phase 6: Products, Shops & Field Sales API endpoints (M28-M30)
+export const CommercialAPI = {
+  listProducts: () => apiClient.get('/api/v1/commercial/products'),
+  createProduct: (data: any) => apiClient.post('/api/v1/commercial/products', data),
+
+  listShops: (territory?: string) =>
+    apiClient.get('/api/v1/commercial/shops', { params: territory ? { territory } : undefined }),
+  createShop: (data: any) => apiClient.post('/api/v1/commercial/shops', data),
+  approveShop: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/commercial/shops/${id}/approve`, { approval_notes }),
+  rejectShop: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/commercial/shops/${id}/reject`, { approval_notes }),
+  updateShopCredit: (id: string, data: any) =>
+    apiClient.put(`/api/v1/commercial/shops/${id}/credit`, data),
+
+  listVisits: (shop_id?: string) =>
+    apiClient.get('/api/v1/commercial/visits', { params: shop_id ? { shop_id } : undefined }),
+  recordVisit: (data: any) => apiClient.post('/api/v1/commercial/visits', data),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),
