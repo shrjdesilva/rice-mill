@@ -19,6 +19,7 @@ import { SystemConfigModule } from './modules/system-config/system-config.module
 import { FarmerModule } from './modules/farmers/farmer.module.js';
 import { PaddyPricingModule } from './modules/paddy-pricing/paddy-pricing.module.js';
 import { ProcurementModule } from './modules/procurement/procurement.module.js';
+import { FarmerSettlementModule } from './modules/farmer-settlements/farmer-settlement.module.js';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { ProcurementModule } from './modules/procurement/procurement.module.js';
     FarmerModule,
     PaddyPricingModule,
     ProcurementModule,
+    FarmerSettlementModule,
   ],
   controllers: [AppController],
   providers: [AppService],

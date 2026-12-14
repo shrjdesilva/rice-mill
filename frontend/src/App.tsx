@@ -13,6 +13,7 @@ import SystemConfigPage from './pages/SystemConfigPage';
 import FarmersPage from './pages/FarmersPage';
 import PaddyVarietiesPricingPage from './pages/PaddyVarietiesPricingPage';
 import ProcurementPage from './pages/ProcurementPage';
+import FarmerSettlementsPage from './pages/FarmerSettlementsPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -186,6 +187,16 @@ function App() {
             <PrivateRoute>
               <PermissionRoute module="procurement" action="view">
                 <ProcurementPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/farmer-settlements"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="procurement" action="view">
+                <FarmerSettlementsPage />
               </PermissionRoute>
             </PrivateRoute>
           }

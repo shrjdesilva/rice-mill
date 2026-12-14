@@ -31,6 +31,7 @@ export default function Sidebar() {
           { path: '/farmers', label: 'Farmers & Farms', icon: '👨‍🌾' },
           { path: '/paddy-pricing', label: 'Varieties & Pricing', icon: '🏷️' },
           { path: '/procurement', label: 'Procurement & Fleet', icon: '🚛' },
+          { path: '/farmer-settlements', label: 'Farmer Settlements', icon: '💵' },
         ]
       : []),
     ...(hasPermission('operations_dashboard', 'view')

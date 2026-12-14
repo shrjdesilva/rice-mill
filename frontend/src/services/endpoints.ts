@@ -478,6 +478,29 @@ export const ProcurementAPI = {
     apiClient.post(`/api/v1/procurement/purchases/${id}/reject`, { approval_notes }),
 };
 
+// Phase 4: Farmer Payments & Settlements API endpoints (M16)
+export const FarmerSettlementsAPI = {
+  listPayments: (params?: { farmer_id?: string; status?: string }) =>
+    apiClient.get('/api/v1/farmer-settlements/payments', { params }),
+
+  createPayment: (data: any) => apiClient.post('/api/v1/farmer-settlements/payments', data),
+
+  approvePayment: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/farmer-settlements/payments/${id}/approve`, { approval_notes }),
+
+  rejectPayment: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/farmer-settlements/payments/${id}/reject`, { approval_notes }),
+
+  allocatePayment: (id: string, data: { purchase_id: string; allocated_amount_lkr: number; notes?: string }) =>
+    apiClient.post(`/api/v1/farmer-settlements/payments/${id}/allocate`, data),
+
+  reversePayment: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/farmer-settlements/payments/${id}/reverse`, { reason }),
+
+  getFarmerLedger: (farmerId: string) =>
+    apiClient.get(`/api/v1/farmer-settlements/farmers/${farmerId}/ledger`),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),
