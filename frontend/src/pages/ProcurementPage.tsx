@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import {
   DashboardAPI,
@@ -17,7 +18,7 @@ export default function ProcurementPage() {
   const canApprove = hasPermission('procurement', 'approve');
   const canVerify = hasPermission('procurement', 'verify');
 
-  const [tab, setTab] = useState<'purchases' | 'weighbridge' | 'fleet'>('purchases');
+  const [tab, setTab] = useUrlTab(['purchases', 'weighbridge', 'fleet'] as const, 'purchases');
   const [mills, setMills] = useState<Array<{ id: string; name: string }>>([]);
   const [farmers, setFarmers] = useState<Array<{ id: string; farmer_code: string; full_name: string }>>([]);
   const [varieties, setVarieties] = useState<Array<{ id: string; variety_code: string; name: string }>>([]);

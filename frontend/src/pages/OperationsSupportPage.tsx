@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import { DashboardAPI, OperationsSupportAPI } from '../services/endpoints';
 
 export default function OperationsSupportPage() {
   const { toasts, addToast, removeToast } = useToast();
-  const [tab, setTab] = useState<'suppliers' | 'maintenance' | 'utilities'>('suppliers');
+  const [tab, setTab] = useUrlTab(['suppliers', 'maintenance', 'utilities'] as const, 'suppliers');
 
   const [mills, setMills] = useState<Array<{ id: string; name: string }>>([]);
   const [suppliers, setSuppliers] = useState<any[]>([]);

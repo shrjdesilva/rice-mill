@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import { CommercialAPI, DashboardAPI, SalesCreditAPI } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
@@ -13,7 +14,7 @@ export default function SalesCreditPage() {
   const canPostFinance = hasPermission('finance', 'post');
   const canApproveFinance = hasPermission('finance', 'approve');
 
-  const [tab, setTab] = useState<'orders' | 'invoices' | 'returns' | 'collections'>('orders');
+  const [tab, setTab] = useUrlTab(['orders', 'invoices', 'returns', 'collections'] as const, 'orders');
   const [mills, setMills] = useState<Array<{ id: string; name: string }>>([]);
   const [shops, setShops] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import { CommercialAPI } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
@@ -11,7 +12,7 @@ export default function CommercialMasterPage() {
   const canCreate = hasPermission('sales', 'create');
   const canApprove = hasPermission('sales', 'approve');
 
-  const [tab, setTab] = useState<'products' | 'shops' | 'visits'>('shops');
+  const [tab, setTab] = useUrlTab(['products', 'shops', 'visits'] as const, 'shops');
   const [products, setProducts] = useState<any[]>([]);
   const [shops, setShops] = useState<any[]>([]);
   const [visits, setVisits] = useState<any[]>([]);

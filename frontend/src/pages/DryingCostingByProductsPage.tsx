@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import {
   DashboardAPI,
@@ -9,7 +10,7 @@ import {
 
 export default function DryingCostingByProductsPage() {
   const { toasts, addToast, removeToast } = useToast();
-  const [tab, setTab] = useState<'drying' | 'costing' | 'byproducts'>('drying');
+  const [tab, setTab] = useUrlTab(['drying', 'costing', 'byproducts'] as const, 'drying');
 
   const [mills, setMills] = useState<Array<{ id: string; name: string }>>([]);
   const [paddyLots, setPaddyLots] = useState<any[]>([]);

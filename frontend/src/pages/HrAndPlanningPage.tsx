@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import { DashboardAPI, EmployeesAPI, HrPlanningAPI } from '../services/endpoints';
 
 export default function HrAndPlanningPage() {
   const { toasts, addToast, removeToast } = useToast();
-  const [tab, setTab] = useState<'attendance' | 'leaves' | 'payroll' | 'planning'>('planning');
+  const [tab, setTab] = useUrlTab(['attendance', 'leaves', 'payroll', 'planning'] as const, 'planning');
 
   const [mills, setMills] = useState<Array<{ id: string; name: string }>>([]);
   const [employees, setEmployees] = useState<any[]>([]);

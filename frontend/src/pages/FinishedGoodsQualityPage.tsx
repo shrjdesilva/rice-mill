@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Modal } from '../components/Modal';
 import { Toast, useToast } from '../components/Toast';
 import { AdvancedPackagingPanel } from '../components/AdvancedPackagingPanel';
@@ -57,7 +58,10 @@ export default function FinishedGoodsQualityPage() {
   } = useQualityFinishedGoodsStore();
   const { toasts, addToast, removeToast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<TabId>('outputs');
+  const [activeTab, setActiveTab] = useUrlTab<TabId>(
+    ['outputs', 'lots', 'dispositions', 'packaging', 'advanced_packaging'] as const,
+    'outputs',
+  );
   const [phase4Batches, setPhase4Batches] = useState<ProductionBatch[]>([]);
   const [selectedOutput, setSelectedOutput] = useState<EligibleOutput | null>(null);
   const [selectedLot, setSelectedLot] = useState<FinishedGoodsLot | null>(null);

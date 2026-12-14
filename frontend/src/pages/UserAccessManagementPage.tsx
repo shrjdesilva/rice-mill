@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { Toast, useToast } from '../components/Toast';
 import { DashboardAPI, RolesAPI } from '../services/endpoints';
 
 export default function UserAccessManagementPage() {
   const { toasts, addToast, removeToast } = useToast();
-  const [tab, setTab] = useState<'users' | 'delegation'>('users');
+  const [tab, setTab] = useUrlTab(['users', 'delegation'] as const, 'users');
 
   const [users, setUsers] = useState<any[]>([]);
   const [roles, setRoles] = useState<any[]>([]);

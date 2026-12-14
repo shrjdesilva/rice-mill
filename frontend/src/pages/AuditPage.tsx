@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
+import { useUrlTab } from '../hooks/useUrlTab';
 import { AuditAPI } from '../services/endpoints';
 import { Toast, useToast } from '../components/Toast';
 import { useAuthStore } from '../hooks/useAuthStore';
@@ -30,7 +31,7 @@ interface ApprovalRow {
 export default function AuditPage() {
   const { user, hasPermission } = useAuthStore();
   const { toasts, addToast, removeToast } = useToast();
-  const [tab, setTab] = useState<'logs' | 'approvals'>('logs');
+  const [tab, setTab] = useUrlTab(['logs', 'approvals'] as const, 'logs');
 
   const [logs, setLogs] = useState<AuditLogRow[]>([]);
   const [logsTotal, setLogsTotal] = useState(0);
