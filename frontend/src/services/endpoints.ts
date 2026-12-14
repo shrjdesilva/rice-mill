@@ -321,6 +321,16 @@ export const RolesAPI = {
   assignPermissions: (roleId: string, permissionIds: string[]) =>
     apiClient.put(`/api/v1/roles/${roleId}`, { permission_ids: permissionIds }),
 
+  delegateRole: (data: {
+    user_id: string;
+    role_id: string;
+    valid_from?: string;
+    valid_until: string;
+  }) => apiClient.post('/api/v1/roles/delegate', data),
+
+  revokeDelegation: (userRoleId: string) =>
+    apiClient.post(`/api/v1/roles/revoke-delegation/${userRoleId}`, {}),
+
 };
 
 export const DashboardAPI = {
@@ -329,6 +339,10 @@ export const DashboardAPI = {
     apiClient.get<{ mills: DashboardMill[] }>('/api/v1/dashboard/operations'),
   seedPermissions: () => apiClient.post('/api/v1/permissions/seed'),
   listAdminUsers: () => apiClient.get('/api/v1/dashboard/admin/users'),
+  createAdminUser: (data: { email: string; password: string; company_id?: string }) =>
+    apiClient.post('/api/v1/dashboard/admin/users', data),
+  updateAdminUserStatus: (id: string, is_active: boolean) =>
+    apiClient.patch(`/api/v1/dashboard/admin/users/${id}/status`, { is_active }),
   listAdminMills: () => apiClient.get<AdminDashboardMill[]>('/api/v1/dashboard/admin/mills'),
   listAdminRoles: () => apiClient.get('/api/v1/dashboard/admin/roles'),
   listMillAccess: () => apiClient.get('/api/v1/dashboard/admin/mill-access'),

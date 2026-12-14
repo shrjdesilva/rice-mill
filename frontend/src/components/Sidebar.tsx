@@ -63,6 +63,9 @@ export default function Sidebar() {
           { path: '/sales-credit', label: 'Sales, Returns & Credit', icon: '🧾' },
         ]
       : []),
+    ...(hasPermission('system_admin', 'view')
+      ? [{ path: '/user-access', label: 'Users & Delegations', icon: '🔐' }]
+      : []),
     ...(hasPermission('finance', 'view')
       ? [{ path: '/finance', label: 'Finance & BI', icon: '📒' }]
       : []),

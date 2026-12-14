@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -12,7 +13,12 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { RequirePermission } from '../auth/decorators/permission.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
-import { AssignUserRoleDto, GrantMillAccessDto } from './dto/dashboard-access.dto.js';
+import {
+  AssignUserRoleDto,
+  CreateAdminUserDto,
+  GrantMillAccessDto,
+  UpdateUserStatusDto,
+} from './dto/dashboard-access.dto.js';
 import { DashboardService } from './dashboard.service.js';
 
 @ApiTags('Dashboard')
@@ -41,6 +47,26 @@ export class DashboardController {
   @RequirePermission('system_admin', 'view')
   listUsers() {
     return this.dashboardService.listUsers();
+  }
+
+  @Post('admin/users')
+  @RequirePermission('system_admin', 'view')
+  createAdminUser(
+    @Body() dto: CreateAdminUserDto,
+    @CurrentUser('companyId') companyId: string,
+    @CurrentUser('userId') actorId: string,
+  ) {
+    return this.dashboardService.createAdminUser(dto, companyId, actorId);
+  }
+
+  @Patch('admin/users/:id/status')
+  @RequirePermission('system_admin', 'view')
+  updateUserStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateUserStatusDto,
+    @CurrentUser('userId') actorId: string,
+  ) {
+    return this.dashboardService.updateUserStatus(id, dto.is_active, actorId);
   }
 
   @Get('admin/mills')

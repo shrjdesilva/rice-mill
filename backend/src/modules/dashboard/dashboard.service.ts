@@ -1,11 +1,14 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 import { randomUUID } from 'node:crypto';
+import * as bcrypt from 'bcryptjs';
 import { AuditLogEntity } from '../audit/entities/audit.entity.js';
+import { UserEntity } from '../auth/entities/user.entity.js';
 import { UserRoleEntity } from '../roles/entities/role.entity.js';
 import {
   UserMillAccessEntity,
@@ -524,6 +527,73 @@ export class DashboardService {
         status: assignment.status,
       });
       return revoked;
+    });
+  }
+
+  async createAdminUser(
+    dto: { email: string; password: string; company_id?: string },
+    actorCompanyId: string,
+    actorId: string,
+  ) {
+    return this.dataSource.transaction(async (manager) => {
+      const userRepo = manager.getRepository(UserEntity);
+      const email = dto.email.trim().toLowerCase();
+      const existing = await userRepo.findOne({ where: { email } });
+      if (existing) {
+        throw new ConflictException(`User with email ${email} already exists`);
+      }
+
+      const passwordHash = await bcrypt.hash(dto.password, 10);
+      const user = userRepo.create({
+        id: randomUUID(),
+        email,
+        password_hash: passwordHash,
+        company_id: dto.company_id || actorCompanyId,
+        is_active: true,
+      });
+      const saved = await userRepo.save(user);
+      await this.writeAudit(manager, actorId, saved.id, 'create_user', {
+        email: saved.email,
+        company_id: saved.company_id,
+        is_active: saved.is_active,
+      });
+      return {
+        id: saved.id,
+        email: saved.email,
+        company_id: saved.company_id,
+        is_active: saved.is_active,
+      };
+    });
+  }
+
+  async updateUserStatus(userId: string, isActive: boolean, actorId: string) {
+    if (userId === actorId && !isActive) {
+      throw new BadRequestException('Administrators cannot deactivate their own active account');
+    }
+
+    return this.dataSource.transaction(async (manager) => {
+      const userRepo = manager.getRepository(UserEntity);
+      const user = await userRepo.findOne({ where: { id: userId } });
+      if (!user) {
+        throw new NotFoundException('User account not found');
+      }
+
+      const previous = user.is_active;
+      user.is_active = isActive;
+      if (!isActive) {
+        user.refresh_token_hash = null as any;
+      }
+      const updated = await userRepo.save(user);
+      await this.writeAudit(manager, actorId, updated.id, isActive ? 'activate_user' : 'lock_user', {
+        email: updated.email,
+        previous_is_active: previous,
+        is_active: updated.is_active,
+      });
+      return {
+        id: updated.id,
+        email: updated.email,
+        is_active: updated.is_active,
+      };
     });
   }
 

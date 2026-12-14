@@ -3,9 +3,16 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js';
+import {
+  createRateLimitMiddleware,
+  securityHeadersMiddleware,
+} from './common/middleware/security.middleware.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  app.use(securityHeadersMiddleware);
+  app.use(createRateLimitMiddleware());
 
   app.useGlobalPipes(
     new ValidationPipe({

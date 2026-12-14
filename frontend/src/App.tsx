@@ -24,6 +24,7 @@ const SalesCreditPage = lazy(() => import('./pages/SalesCreditPage'));
 const FinanceBiPage = lazy(() => import('./pages/FinanceBiPage'));
 const OperationsSupportPage = lazy(() => import('./pages/OperationsSupportPage'));
 const HrAndPlanningPage = lazy(() => import('./pages/HrAndPlanningPage'));
+const UserAccessManagementPage = lazy(() => import('./pages/UserAccessManagementPage'));
 const SystemAdminDashboardPage = lazy(() => import('./pages/SystemAdminDashboardPage'));
 const OperationsDashboardPage = lazy(() => import('./pages/OperationsDashboardPage'));
 
@@ -312,6 +313,16 @@ function App() {
               <PrivateRoute>
                 <PermissionRoute module="production" action="view">
                   <HrAndPlanningPage />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/user-access"
+            element={
+              <PrivateRoute>
+                <PermissionRoute module="system_admin" action="view">
+                  <UserAccessManagementPage />
                 </PermissionRoute>
               </PrivateRoute>
             }

@@ -1,4 +1,12 @@
-import { IsDateString, IsOptional, IsUUID } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsEmail,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MinLength,
+} from 'class-validator';
 
 export class GrantMillAccessDto {
   @IsUUID()
@@ -22,4 +30,22 @@ export class AssignUserRoleDto {
   @IsOptional()
   @IsDateString()
   valid_until?: string;
+}
+
+export class CreateAdminUserDto {
+  @IsEmail()
+  email: string;
+
+  @IsString()
+  @MinLength(8)
+  password: string;
+
+  @IsOptional()
+  @IsUUID()
+  company_id?: string;
+}
+
+export class UpdateUserStatusDto {
+  @IsBoolean()
+  is_active: boolean;
 }
