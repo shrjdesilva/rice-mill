@@ -179,11 +179,20 @@ export class BranchEntity extends BaseEntity {
 
 @Entity('warehouses')
 export class WarehouseEntity extends BaseEntity {
+  @Column({ type: 'char', length: 36, nullable: true })
+  company_id: string | null;
+
+  @Column({ type: 'char', length: 36, nullable: true })
+  mill_id: string | null;
+
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  warehouse_code: string | null;
+
   @Column({ type: 'varchar', length: 255 })
   name: string;
 
   @Column({ type: 'varchar', length: 50 })
-  warehouse_type: string; // paddy, finished_goods, by_products, packaging, quarantine
+  warehouse_type: string; // PADDY, FINISHED_RICE, BY_PRODUCTS, PACKAGING_MATERIALS, SPARE_PARTS, QUARANTINE
 
   @Column({ type: 'uuid' })
   branch_id: string;
@@ -195,9 +204,18 @@ export class WarehouseEntity extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   address: string;
 
-  @Column({ type: 'varchar', length: 50, default: 'active' })
+  @Column({ type: 'varchar', length: 50, default: 'ACTIVE' })
   status: string;
 
   @Column({ type: 'float', nullable: true })
   capacity_kg: number;
+
+  @Column({ type: 'decimal', precision: 14, scale: 2, default: '0.00' })
+  current_utilized_kg: string;
+
+  @Column({ type: 'varchar', length: 30, default: 'SEGREGATED' })
+  ownership_policy: string;
+
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  manager_name: string | null;
 }

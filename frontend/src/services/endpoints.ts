@@ -839,3 +839,15 @@ export const M02MillBranchAPI = {
   receiveTransfer: (id: string, data: { received_kg: number; notes?: string }) =>
     apiClient.post(`/api/v1/m02/transfers/${id}/receive`, data),
 };
+
+// M03 – Warehouse & Location Management API
+export const M03WarehouseAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m03/dashboard'),
+  registerWarehouse: (data: any) => apiClient.post('/api/v1/m03/warehouses', data),
+  getProfile: (id: string) => apiClient.get(`/api/v1/m03/warehouses/${id}/profile`),
+  createZone: (whId: string, data: any) => apiClient.post(`/api/v1/m03/warehouses/${whId}/zones`, data),
+  createBin: (whId: string, data: any) => apiClient.post(`/api/v1/m03/warehouses/${whId}/bins`, data),
+  createTransfer: (data: any) => apiClient.post('/api/v1/m03/transfers', data),
+  approveTransfer: (id: string) => apiClient.post(`/api/v1/m03/transfers/${id}/approve`, {}),
+  recordAudit: (whId: string, data: any) => apiClient.post(`/api/v1/m03/warehouses/${whId}/audits`, data),
+};

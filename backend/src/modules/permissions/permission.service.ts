@@ -120,6 +120,16 @@ export class PermissionService {
       { module: 'branch', action: 'approve', description: 'Approve branch registration' },
       { module: 'branch', action: 'close', description: 'Close branch' },
 
+      // Warehouse & Location Management (M03 Granular Permissions)
+      { module: 'warehouse', action: 'view', description: 'View warehouses, zones, and bins' },
+      { module: 'warehouse', action: 'create', description: 'Register new warehouse' },
+      { module: 'warehouse', action: 'edit', description: 'Edit warehouse details' },
+      { module: 'warehouse', action: 'zones.manage', description: 'Manage warehouse stock zones' },
+      { module: 'warehouse', action: 'bins.manage', description: 'Manage storage bins and capacity' },
+      { module: 'warehouse', action: 'transfer.create', description: 'Create warehouse transfer requests' },
+      { module: 'warehouse', action: 'transfer.approve', description: 'Approve warehouse transfers (SoD)' },
+      { module: 'warehouse', action: 'audit.manage', description: 'Record warehouse physical cycle counts and audits' },
+
       // Employee and organization management
       { module: 'employees', action: 'view', description: 'View employees and organization structure' },
       { module: 'employees', action: 'create', description: 'Create employees' },

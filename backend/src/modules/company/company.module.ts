@@ -28,12 +28,20 @@ import {
   MillShutdownRecordEntity,
   MillStatusHistoryEntity,
 } from './entities/mill-branch.entity.js';
+import {
+  WarehouseAuditEntity,
+  WarehouseBinEntity,
+  WarehouseTransferEntity,
+  WarehouseZoneEntity,
+} from './entities/warehouse-location.entity.js';
 import { CompanyService } from './company.service.js';
 import { CompanyManagementService } from './company-management.service.js';
 import { MillBranchService } from './mill-branch.service.js';
+import { WarehouseLocationService } from './warehouse-location.service.js';
 import { CompanyController } from './company.controller.js';
 import { CompanyManagementController } from './company-management.controller.js';
 import { MillBranchController } from './mill-branch.controller.js';
+import { WarehouseLocationController } from './warehouse-location.controller.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 
 @Module({
@@ -65,11 +73,26 @@ import { PermissionGuard } from '../auth/guards/permission.guard.js';
       MillStatusHistoryEntity,
       MillShutdownRecordEntity,
       InterMillTransferEntity,
+      WarehouseZoneEntity,
+      WarehouseBinEntity,
+      WarehouseTransferEntity,
+      WarehouseAuditEntity,
     ]),
     AuditModule,
   ],
-  providers: [CompanyService, CompanyManagementService, MillBranchService, PermissionGuard],
-  controllers: [CompanyController, CompanyManagementController, MillBranchController],
-  exports: [CompanyService, CompanyManagementService, MillBranchService],
+  providers: [
+    CompanyService,
+    CompanyManagementService,
+    MillBranchService,
+    WarehouseLocationService,
+    PermissionGuard,
+  ],
+  controllers: [
+    CompanyController,
+    CompanyManagementController,
+    MillBranchController,
+    WarehouseLocationController,
+  ],
+  exports: [CompanyService, CompanyManagementService, MillBranchService, WarehouseLocationService],
 })
 export class CompanyModule {}
