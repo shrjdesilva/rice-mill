@@ -54,6 +54,7 @@ export default function Sidebar() {
       ? [
           { path: '/drying-costing-byproducts', label: 'Drying, Cost & By-Prod', icon: '🔥' },
           { path: '/operations-support', label: 'Suppliers, Maint & Util', icon: '🔧' },
+          { path: '/hr-planning', label: 'HR, Payroll & Planning', icon: '📅' },
         ]
       : []),
     ...(hasPermission('sales', 'view')

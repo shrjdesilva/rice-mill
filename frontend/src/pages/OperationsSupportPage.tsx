@@ -17,6 +17,12 @@ export default function OperationsSupportPage() {
   const defaultMill = localStorage.getItem('selected_mill_id') || '';
 
   const [supForm, setSupForm] = useState({ name: '', category: 'PACKAGING', phone: '' });
+  const [poForm, setPoForm] = useState({
+    mill_id: defaultMill,
+    supplier_id: '',
+    description: '',
+    total_amount_lkr: '',
+  });
   const [machineForm, setMachineForm] = useState({
     mill_id: defaultMill,
     name: '',
@@ -164,6 +170,166 @@ export default function OperationsSupportPage() {
                   <li className="py-4 text-gray-500">No suppliers registered yet.</li>
                 )}
               </ul>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  await OperationsSupportAPI.createPurchaseOrder({
+                    mill_id: poForm.mill_id,
+                    supplier_id: poForm.supplier_id,
+                    po_date: new Date().toISOString().slice(0, 10),
+                    description: poForm.description,
+                    total_amount_lkr: Number(poForm.total_amount_lkr),
+                  });
+                  addToast('Purchase Order created (pending SoD approval)', 'success');
+                  setPoForm((p) => ({ ...p, description: '', total_amount_lkr: '' }));
+                  await loadAll();
+                } catch (err: any) {
+                  addToast(err.response?.data?.message || 'Failed to create PO', 'error');
+                }
+              }}
+              className="bg-white rounded-lg shadow p-5 grid grid-cols-1 md:grid-cols-5 gap-2"
+            >
+              <select
+                required
+                value={poForm.mill_id}
+                onChange={(e) => setPoForm((p) => ({ ...p, mill_id: e.target.value }))}
+                className="px-3 py-2 border rounded text-sm"
+              >
+                <option value="">Select Mill *</option>
+                {mills.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                required
+                value={poForm.supplier_id}
+                onChange={(e) => setPoForm((p) => ({ ...p, supplier_id: e.target.value }))}
+                className="px-3 py-2 border rounded text-sm"
+              >
+                <option value="">Select Supplier *</option>
+                {suppliers.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.supplier_code} — {s.name}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                required
+                value={poForm.description}
+                onChange={(e) => setPoForm((p) => ({ ...p, description: e.target.value }))}
+                placeholder="PO Item Description *"
+                className="px-3 py-2 border rounded text-sm"
+              />
+              <input
+                type="number"
+                step="0.01"
+                required
+                value={poForm.total_amount_lkr}
+                onChange={(e) => setPoForm((p) => ({ ...p, total_amount_lkr: e.target.value }))}
+                placeholder="Total LKR *"
+                className="px-3 py-2 border rounded text-sm"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
+              >
+                + Create PO
+              </button>
+            </form>
+
+            <div className="bg-white rounded-lg shadow p-4 overflow-x-auto">
+              <h3 className="font-semibold text-gray-900 mb-3">
+                Supplier Purchase Orders & 3-Way Match ({pos.length})
+              </h3>
+              <table className="w-full text-sm text-left">
+                <thead className="bg-gray-50 text-xs uppercase text-gray-600">
+                  <tr>
+                    <th className="px-3 py-2">PO #</th>
+                    <th className="px-3 py-2">Date</th>
+                    <th className="px-3 py-2">Description</th>
+                    <th className="px-3 py-2 text-right">Amount (LKR)</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">3-Way Match</th>
+                    <th className="px-3 py-2">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y">
+                  {pos.map((po) => (
+                    <tr key={po.id} className="hover:bg-gray-50">
+                      <td className="px-3 py-2 font-mono text-xs font-semibold text-indigo-700">
+                        {po.po_number}
+                      </td>
+                      <td className="px-3 py-2">{String(po.po_date || '').slice(0, 10)}</td>
+                      <td className="px-3 py-2">{po.description}</td>
+                      <td className="px-3 py-2 text-right font-medium">
+                        {Number(po.total_amount_lkr || 0).toLocaleString()}
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800">
+                          {po.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-xs text-gray-700">
+                        {po.three_way_match_status || 'PENDING'}
+                      </td>
+                      <td className="px-3 py-2 space-x-2">
+                        {po.status === 'PENDING_APPROVAL' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await OperationsSupportAPI.approvePurchaseOrder(po.id);
+                                addToast(`${po.po_number} approved`, 'success');
+                                await loadAll();
+                              } catch (err: any) {
+                                addToast(err.response?.data?.message || 'Approval blocked (SoD)', 'error');
+                              }
+                            }}
+                            className="px-2 py-1 text-xs bg-emerald-600 text-white rounded hover:bg-emerald-700"
+                          >
+                            Approve
+                          </button>
+                        )}
+                        {po.status === 'APPROVED' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const invNum = window.prompt('Supplier Invoice #:', `SINV-${po.po_number}`);
+                              if (!invNum) return;
+                              try {
+                                await OperationsSupportAPI.threeWayMatch(po.id, {
+                                  grn_received_amount_lkr: Number(po.total_amount_lkr),
+                                  invoiced_amount_lkr: Number(po.total_amount_lkr),
+                                });
+                                addToast(`3-Way Match completed for ${po.po_number}`, 'success');
+                                await loadAll();
+                              } catch (err: any) {
+                                addToast(err.response?.data?.message || '3-Way Match failed', 'error');
+                              }
+                            }}
+                            className="px-2 py-1 text-xs bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                          >
+                            3-Way Match
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {pos.length === 0 && (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-4 text-center text-gray-500">
+                        No purchase orders created yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         )}

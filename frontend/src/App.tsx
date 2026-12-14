@@ -23,6 +23,7 @@ const CommercialMasterPage = lazy(() => import('./pages/CommercialMasterPage'));
 const SalesCreditPage = lazy(() => import('./pages/SalesCreditPage'));
 const FinanceBiPage = lazy(() => import('./pages/FinanceBiPage'));
 const OperationsSupportPage = lazy(() => import('./pages/OperationsSupportPage'));
+const HrAndPlanningPage = lazy(() => import('./pages/HrAndPlanningPage'));
 const SystemAdminDashboardPage = lazy(() => import('./pages/SystemAdminDashboardPage'));
 const OperationsDashboardPage = lazy(() => import('./pages/OperationsDashboardPage'));
 
@@ -301,6 +302,16 @@ function App() {
               <PrivateRoute>
                 <PermissionRoute module="finance" action="view">
                   <FinanceBiPage />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/hr-planning"
+            element={
+              <PrivateRoute>
+                <PermissionRoute module="production" action="view">
+                  <HrAndPlanningPage />
                 </PermissionRoute>
               </PrivateRoute>
             }

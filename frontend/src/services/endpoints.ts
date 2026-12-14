@@ -702,3 +702,27 @@ export const InventoryProductionAPI = {
       data,
     ),
 };
+
+// Phase 10: HR Attendance, Leave, Payroll & M21 Production Planning
+export const HrPlanningAPI = {
+  listAttendance: (millId?: string) =>
+    apiClient.get('/api/v1/hr-planning/attendance', { params: millId ? { mill_id: millId } : {} }),
+  recordAttendance: (data: any) => apiClient.post('/api/v1/hr-planning/attendance', data),
+
+  listLeaves: () => apiClient.get('/api/v1/hr-planning/leaves'),
+  createLeave: (data: any) => apiClient.post('/api/v1/hr-planning/leaves', data),
+  approveLeave: (id: string) => apiClient.post(`/api/v1/hr-planning/leaves/${id}/approve`, {}),
+  rejectLeave: (id: string) => apiClient.post(`/api/v1/hr-planning/leaves/${id}/reject`, {}),
+
+  listPayroll: (payPeriod?: string) =>
+    apiClient.get('/api/v1/hr-planning/payroll', { params: payPeriod ? { pay_period: payPeriod } : {} }),
+  createPayroll: (data: any) => apiClient.post('/api/v1/hr-planning/payroll', data),
+  approvePayroll: (id: string) => apiClient.post(`/api/v1/hr-planning/payroll/${id}/approve`, {}),
+  markPayrollPaid: (id: string) => apiClient.post(`/api/v1/hr-planning/payroll/${id}/mark-paid`, {}),
+
+  listSchedules: (millId?: string) =>
+    apiClient.get('/api/v1/hr-planning/schedules', { params: millId ? { mill_id: millId } : {} }),
+  createSchedule: (data: any) => apiClient.post('/api/v1/hr-planning/schedules', data),
+  completeSchedule: (id: string, data: { actual_output_kg: number; notes?: string }) =>
+    apiClient.post(`/api/v1/hr-planning/schedules/${id}/complete`, data),
+};

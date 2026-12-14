@@ -25,6 +25,7 @@ import { CommercialMasterModule } from './modules/commercial-master/commercial-m
 import { SalesCreditModule } from './modules/sales-credit/sales-credit.module.js';
 import { FinanceModule } from './modules/finance/finance.module.js';
 import { OperationsSupportModule } from './modules/operations-support/operations-support.module.js';
+import { HrPlanningModule } from './modules/hr-planning/hr-planning.module.js';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { OperationsSupportModule } from './modules/operations-support/operations
     SalesCreditModule,
     FinanceModule,
     OperationsSupportModule,
+    HrPlanningModule,
   ],
   controllers: [AppController],
   providers: [AppService],
