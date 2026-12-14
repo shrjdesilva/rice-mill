@@ -1,0 +1,236 @@
+import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import * as bcrypt from 'bcryptjs';
+import { UserEntity } from './entities/user.entity.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { AuthResponseDto } from './dto/auth-response.dto.js';
+import { EmployeeEntity } from '../employees/entities/employee.entity.js';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    @InjectRepository(UserEntity)
+    private usersRepository: Repository<UserEntity>,
+    @InjectRepository(EmployeeEntity)
+    private employeesRepository: Repository<EmployeeEntity>,
+    private jwtService: JwtService,
+  ) {}
+
+  async register(registerDto: RegisterDto): Promise<AuthResponseDto> {
+    const { email, password, first_name, last_name, company_id, employee_id } = registerDto;
+
+    const existingUser = await this.usersRepository.findOne({
+      where: { email, company_id } as any,
+    });
+
+    if (existingUser) {
+      throw new Error('User with this email already exists in this company');
+    }
+
+    const password_hash = await bcrypt.hash(password, 10);
+
+    const user = new UserEntity();
+    user.email = email;
+    user.password_hash = password_hash;
+    user.company_id = company_id;
+    user.employee_id = employee_id || (null as any);
+    user.is_active = true;
+
+    const savedUser = await this.usersRepository.save(user);
+
+    const { access_token, refresh_token, expires_in } = this.generateTokens(
+      savedUser.id,
+      savedUser.company_id,
+    );
+
+    return this.formatAuthResponse(savedUser, access_token, refresh_token, expires_in);
+  }
+
+  async login(loginDto: LoginDto, company_id?: string): Promise<AuthResponseDto> {
+    const { email, password } = loginDto;
+
+    // If company_id is not provided, search for user by email only (find in any company)
+    // If company_id is provided, search for user in that specific company
+    const whereClause = company_id && company_id.trim() 
+      ? { email, company_id } 
+      : { email };
+
+    const user = await this.usersRepository.findOne({
+      where: whereClause as any,
+      relations: ['roles'],
+    });
+
+    if (!user) {
+      throw new Error('Invalid credentials');
+    }
+
+    if (!user.is_active) {
+      throw new Error('User account is disabled');
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+
+    if (!isPasswordValid) {
+      throw new Error('Invalid credentials');
+    }
+
+    user.last_login = new Date();
+    await this.usersRepository.save(user);
+
+    const { access_token, refresh_token, expires_in } = this.generateTokens(
+      user.id,
+      user.company_id,
+    );
+
+    return this.formatAuthResponse(user, access_token, refresh_token, expires_in);
+  }
+
+  async refreshToken(refresh_token: string): Promise<{ access_token: string; expires_in: number }> {
+    try {
+      const payload = this.jwtService.verify(refresh_token, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+
+      const user = await this.usersRepository.findOne({
+        where: { id: payload.sub } as any,
+      });
+
+      if (!user || !user.is_active) {
+        throw new Error('User not found or inactive');
+      }
+
+      const { access_token, expires_in } = this.generateAccessToken(user.id, user.company_id);
+
+      return { access_token, expires_in };
+    } catch (error) {
+      throw new Error('Invalid refresh token');
+    }
+  }
+
+  async changePassword(
+    userId: string,
+    changePasswordDto: ChangePasswordDto,
+  ): Promise<{ message: string }> {
+    const { old_password, new_password, confirm_password } = changePasswordDto;
+
+    if (new_password !== confirm_password) {
+      throw new Error('Passwords do not match');
+    }
+
+    if (new_password === old_password) {
+      throw new Error('New password must be different from old password');
+    }
+
+    const user = await this.usersRepository.findOne({
+      where: { id: userId } as any,
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const isPasswordValid = await bcrypt.compare(old_password, user.password_hash);
+
+    if (!isPasswordValid) {
+      throw new Error('Current password is incorrect');
+    }
+
+    user.password_hash = await bcrypt.hash(new_password, 10);
+    await this.usersRepository.save(user);
+
+    return { message: 'Password changed successfully' };
+  }
+
+  async getCurrentUser(userId: string): Promise<any> {
+    const user = await this.usersRepository.findOne({
+      where: { id: userId } as any,
+      relations: ['roles', 'employee'],
+    });
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      company_id: user.company_id,
+      is_active: user.is_active,
+      roles: user.roles,
+      employee: user.employee,
+      last_login: user.last_login,
+    };
+  }
+
+  async logout(userId: string): Promise<{ message: string }> {
+    const user = await this.usersRepository.findOne({
+      where: { id: userId } as any,
+    });
+
+    if (user) {
+      user.refresh_token_hash = null as any;
+      user.refresh_token_expires_at = null as any;
+      await this.usersRepository.save(user);
+    }
+
+    return { message: 'Logged out successfully' };
+  }
+
+  private generateTokens(
+    userId: string,
+    companyId: string,
+  ): { access_token: string; refresh_token: string; expires_in: number } {
+    return {
+      ...this.generateAccessToken(userId, companyId),
+      refresh_token: this.jwtService.sign(
+        { sub: userId, company_id: companyId },
+        { secret: process.env.JWT_REFRESH_SECRET, expiresIn: '7d' },
+      ),
+    };
+  }
+
+  private generateAccessToken(
+    userId: string,
+    companyId: string,
+  ): { access_token: string; expires_in: number } {
+    const expires_in = 15 * 60; // 15 minutes in seconds
+    const access_token = this.jwtService.sign(
+      { sub: userId, company_id: companyId },
+      { secret: process.env.JWT_SECRET, expiresIn: expires_in },
+    );
+
+    return { access_token, expires_in };
+  }
+
+  private formatAuthResponse(
+    user: UserEntity,
+    access_token: string,
+    refresh_token: string,
+    expires_in: number,
+  ): AuthResponseDto {
+    return {
+      id: user.id,
+      email: user.email,
+      first_name: user.employee?.first_name || '',
+      last_name: user.employee?.last_name || '',
+      company_id: user.company_id,
+      roles: user.roles?.map((role: any) => ({
+        id: role.id,
+        name: role.name,
+        permissions: role.permissions?.map((permission: any) => ({
+          id: permission.id,
+          module: permission.module,
+          action: permission.action,
+        })) || [],
+      })) || [],
+      access_token,
+      refresh_token,
+      token_type: 'Bearer',
+      expires_in,
+    };
+  }
+}

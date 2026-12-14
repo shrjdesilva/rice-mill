@@ -1,0 +1,397 @@
+import apiClient from './api';
+
+export type QualityDecision = 'RELEASED' | 'DOWNGRADED' | 'REJECTED';
+
+export interface CreateFinishedGoodsLotDto {
+  source_production_output_id: string;
+  quantity_kg: number;
+  product_sku?: string;
+  brand_name?: string;
+  notes?: string;
+}
+
+export interface FinishedGoodsInspectionDto {
+  decision: QualityDecision;
+  reason: string;
+  measurements?: Record<string, unknown>;
+}
+
+export interface CreatePackagingRunDto {
+  source_finished_goods_lot_id: string;
+  package_size_kg: number;
+  package_count: number;
+  product_sku?: string;
+  brand_name?: string;
+  packaging_material?: string;
+  notes?: string;
+}
+
+export interface FinishedGoodsInspection extends FinishedGoodsInspectionDto {
+  id: string;
+  finished_goods_lot_id: string;
+  inspected_at: string;
+  inspected_by: string;
+}
+
+export interface FinishedGoodsLot {
+  id: string;
+  lot_number: string;
+  barcode: string;
+  ownership_type: string;
+  owner_reference: string | null;
+  source_production_output_id: string;
+  source_finished_goods_lot_id: string | null;
+  product_sku: string | null;
+  brand_name: string | null;
+  warehouse_name: string;
+  original_quantity_kg: string;
+  current_quantity_kg: string;
+  quality_grade: string;
+  status: 'QUARANTINE' | 'RELEASED' | 'DOWNGRADED' | 'REJECTED';
+  package_count: number | null;
+  package_size_kg: string | null;
+  inspections?: FinishedGoodsInspection[];
+  stock_movements?: Array<Record<string, unknown>>;
+  source_production_output?: {
+    id: string;
+    output_type: string;
+    production_batch?: { batch_number: string };
+  };
+  created_at: string;
+}
+
+export interface PackagingRun {
+  id: string;
+  source_finished_goods_lot_id: string;
+  output_finished_goods_lot_id: string | null;
+  ownership_type: string;
+  owner_reference: string | null;
+  product_sku: string | null;
+  brand_name: string | null;
+  packaging_material: string | null;
+  package_count: number;
+  package_size_kg: string;
+  total_quantity_kg: string;
+  output_lot?: FinishedGoodsLot | null;
+  created_at: string;
+}
+
+export interface QualityFinishedGoodsListResponse<T> {
+  data: T[];
+  total?: number;
+}
+
+export interface DashboardMill {
+  id: string;
+  name: string;
+  status: string;
+  company_id?: string;
+  company_name?: string;
+  address?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface AdminDashboardMill extends DashboardMill {
+  company_id: string;
+  company_name: string;
+}
+
+export interface EmployeeDepartment {
+  id: string;
+  name: string;
+}
+
+export interface EmployeeDesignation {
+  id: string;
+  department_id: string;
+  name: string;
+}
+
+export interface Employee {
+  id: string;
+  employee_id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  hire_date: string | null;
+  status: string;
+  department_id: string;
+  designation_id: string;
+  department: EmployeeDepartment;
+  designation: EmployeeDesignation;
+}
+
+export interface EmployeePage {
+  data: Employee[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface EmployeeInput {
+  employee_id: string;
+  first_name: string;
+  last_name: string;
+  department_id: string;
+  designation_id: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  hire_date?: string;
+}
+
+export const QualityFinishedGoodsAPI = {
+  listFinishedGoods: (params?: { page?: number; limit?: number; mill_id?: string; status?: string }) =>
+    apiClient.get<QualityFinishedGoodsListResponse<FinishedGoodsLot>>(
+      '/api/v1/quality-finished-goods/lots',
+      { params },
+    ),
+
+  getFinishedGoods: (id: string) =>
+    apiClient.get<FinishedGoodsLot>(
+      `/api/v1/quality-finished-goods/lots/${id}`,
+    ),
+
+  createFromOutput: (data: CreateFinishedGoodsLotDto) =>
+    apiClient.post<FinishedGoodsLot>(
+      '/api/v1/quality-finished-goods/lots',
+      data,
+    ),
+
+  createInspection: (id: string, data: FinishedGoodsInspectionDto) =>
+    apiClient.post<FinishedGoodsInspection>(
+      `/api/v1/quality-finished-goods/lots/${id}/inspections`,
+      data,
+    ),
+
+  createPackagingRun: (data: CreatePackagingRunDto) =>
+    apiClient.post<{
+      packaging_run: PackagingRun;
+      finished_goods_lot: FinishedGoodsLot;
+    }>(
+      '/api/v1/quality-finished-goods/packaging-runs',
+      data,
+    ),
+
+  listPackagingRuns: (params?: { page?: number; limit?: number; mill_id?: string }) =>
+    apiClient.get<QualityFinishedGoodsListResponse<PackagingRun>>(
+      '/api/v1/quality-finished-goods/packaging-runs',
+      { params },
+    ),
+};
+
+// Company API endpoints
+export const CompanyAPI = {
+  listCompanies: (page = 1, limit = 10) =>
+    apiClient.get('/api/v1/company/companies', { params: { page, limit } }),
+
+  getCompany: (id: string) => apiClient.get(`/api/v1/company/companies/${id}`),
+
+  createCompany: (data: any) => apiClient.post('/api/v1/company/companies', data),
+
+  updateCompany: (id: string, data: any) =>
+    apiClient.put(`/api/v1/company/companies/${id}`, data),
+
+  deleteCompany: (id: string) => apiClient.delete(`/api/v1/company/companies/${id}`),
+};
+
+// Mills API endpoints
+export const MillAPI = {
+  listMills: () => apiClient.get<AdminDashboardMill[]>('/api/v1/dashboard/admin/mills'),
+
+  getMill: (id: string) => apiClient.get(`/api/v1/company/mills/${id}`),
+
+  createMill: (data: any) => apiClient.post('/api/v1/company/mills', data),
+
+  updateMill: (id: string, data: any) =>
+    apiClient.put(`/api/v1/company/mills/${id}`, data),
+
+  deleteMill: (id: string) => apiClient.delete(`/api/v1/company/mills/${id}`),
+};
+
+// Legacy Mills API (kept for backwards compatibility)
+export const MillsAPI = {
+  getMill: (id: string) => apiClient.get(`/api/v1/company/mills/${id}`),
+
+  createMill: (data: any) => apiClient.post('/api/v1/company/mills', data),
+
+  listMillsByCompany: (companyId: string) =>
+    apiClient.get(`/api/v1/company/companies/${companyId}/mills`),
+
+  updateMill: (id: string, data: any) =>
+    apiClient.put(`/api/v1/company/mills/${id}`, data),
+
+  deleteMill: (id: string) => apiClient.delete(`/api/v1/company/mills/${id}`),
+};
+
+// Employees API endpoints
+export const EmployeesAPI = {
+  listEmployees: (page = 1, limit = 10) =>
+    apiClient.get<EmployeePage>('/api/v1/employees', { params: { page, limit } }),
+
+  getEmployee: (id: string) => apiClient.get<Employee>(`/api/v1/employees/${id}`),
+
+  createEmployee: (data: EmployeeInput) =>
+    apiClient.post<Employee>('/api/v1/employees', data),
+
+  updateEmployee: (id: string, data: Partial<EmployeeInput>) =>
+    apiClient.patch<Employee>(`/api/v1/employees/${id}`, data),
+
+  terminateEmployee: (id: string, termination_date?: string) =>
+    apiClient.post<Employee>(`/api/v1/employees/${id}/terminate`, {
+      termination_date,
+    }),
+
+  listDepartments: () =>
+    apiClient.get<EmployeeDepartment[]>('/api/v1/employees/departments'),
+
+  createDepartment: (data: { name: string; description?: string }) =>
+    apiClient.post<EmployeeDepartment>('/api/v1/employees/departments', data),
+
+  listDesignations: (departmentId: string) =>
+    apiClient.get<EmployeeDesignation[]>(
+      `/api/v1/employees/departments/${departmentId}/designations`,
+    ),
+
+  createDesignation: (
+    departmentId: string,
+    data: { name: string; description?: string },
+  ) =>
+    apiClient.post<EmployeeDesignation>(
+      `/api/v1/employees/departments/${departmentId}/designations`,
+      data,
+    ),
+};
+
+// Roles API endpoints
+export const RolesAPI = {
+  listRoles: (page = 1, limit = 10) =>
+    apiClient.get('/api/v1/roles', { params: { page, limit } }),
+
+  getRole: (id: string) => apiClient.get(`/api/v1/roles/${id}`),
+
+  createRole: (data: any) => apiClient.post('/api/v1/roles', data),
+
+  updateRole: (id: string, data: any) =>
+    apiClient.put(`/api/v1/roles/${id}`, data),
+
+  deleteRole: (id: string) => apiClient.post(`/api/v1/roles/${id}/deactivate`),
+
+  listPermissions: () => apiClient.get('/api/v1/permissions'),
+
+  assignPermissions: (roleId: string, permissionIds: string[]) =>
+    apiClient.put(`/api/v1/roles/${roleId}`, { permission_ids: permissionIds }),
+
+};
+
+export const DashboardAPI = {
+  getSystemOverview: () => apiClient.get('/api/v1/dashboard/system'),
+  getOperationsOverview: () =>
+    apiClient.get<{ mills: DashboardMill[] }>('/api/v1/dashboard/operations'),
+  seedPermissions: () => apiClient.post('/api/v1/permissions/seed'),
+  listAdminUsers: () => apiClient.get('/api/v1/dashboard/admin/users'),
+  listAdminMills: () => apiClient.get<AdminDashboardMill[]>('/api/v1/dashboard/admin/mills'),
+  listAdminRoles: () => apiClient.get('/api/v1/dashboard/admin/roles'),
+  listMillAccess: () => apiClient.get('/api/v1/dashboard/admin/mill-access'),
+  listUserRoles: () => apiClient.get('/api/v1/dashboard/admin/user-roles'),
+  grantMillAccess: (data: { user_id: string; mill_id: string }) =>
+    apiClient.post('/api/v1/dashboard/admin/mill-access', data),
+  revokeMillAccess: (id: string) =>
+    apiClient.delete(`/api/v1/dashboard/admin/mill-access/${id}`),
+  assignUserRole: (data: { user_id: string; role_id: string }) =>
+    apiClient.post('/api/v1/dashboard/admin/user-roles', data),
+  revokeUserRole: (id: string) =>
+    apiClient.delete(`/api/v1/dashboard/admin/user-roles/${id}`),
+};
+
+// Audit API endpoints
+export const AuditAPI = {
+  listLogs: (page = 1, limit = 20) =>
+    apiClient.get('/audit', { params: { page, limit } }),
+
+  exportLogs: (format = 'csv') =>
+    apiClient.get(`/audit/export?format=${format}`),
+
+  getLog: (id: string) => apiClient.get(`/audit/${id}`),
+};
+
+// User/Profile API
+export const UserAPI = {
+  getCurrentUser: () => apiClient.get('/users/profile'),
+
+  updateProfile: (data: any) => apiClient.put('/users/profile', data),
+
+  changePassword: (data: any) => apiClient.post('/users/change-password', data),
+};
+
+// Phase 4: Inventory & Production API endpoints
+export const InventoryProductionAPI = {
+  getSummary: () => apiClient.get('/api/v1/inventory-production/summary'),
+
+  // Paddy Lots
+  listPaddyLots: (params?: {
+    page?: number;
+    limit?: number;
+    ownership_type?: string;
+    mill_id?: string;
+    status?: string;
+  }) => apiClient.get('/api/v1/inventory-production/paddy-lots', { params }),
+
+  getPaddyLot: (id: string) =>
+    apiClient.get(`/api/v1/inventory-production/paddy-lots/${id}`),
+
+  createPaddyLot: (data: any) =>
+    apiClient.post('/api/v1/inventory-production/paddy-lots', data),
+
+  updatePaddyLotStatus: (id: string, data: { status: string; notes?: string }) =>
+    apiClient.put(`/api/v1/inventory-production/paddy-lots/${id}/status`, data),
+
+  // Immutable Stock Ledger
+  listStockMovements: (params?: {
+    paddy_lot_id?: string;
+    mill_id?: string;
+    page?: number;
+    limit?: number;
+  }) => apiClient.get('/api/v1/inventory-production/stock-movements', { params }),
+
+  recordStockMovement: (data: any) =>
+    apiClient.post('/api/v1/inventory-production/stock-movements', data),
+
+  reverseStockMovement: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/inventory-production/stock-movements/${id}/reverse`, {
+      reason,
+    }),
+
+  // Production Batches & Reconciliation
+  listProductionBatches: (params?: {
+    page?: number;
+    limit?: number;
+    batch_type?: string;
+    status?: string;
+    mill_id?: string;
+  }) => apiClient.get('/api/v1/inventory-production/production-batches', { params }),
+
+  getProductionBatch: (id: string) =>
+    apiClient.get(`/api/v1/inventory-production/production-batches/${id}`),
+
+  createProductionBatch: (data: any) =>
+    apiClient.post('/api/v1/inventory-production/production-batches', data),
+
+  updateBatchStatus: (id: string, data: any) =>
+    apiClient.put(`/api/v1/inventory-production/production-batches/${id}/status`, data),
+
+  recordProductionOutputs: (id: string, data: any) =>
+    apiClient.post(`/api/v1/inventory-production/production-batches/${id}/outputs`, data),
+
+  reviewVariance: (
+    id: string,
+    data: { decision: 'APPROVED' | 'REJECTED'; investigation_notes: string },
+  ) =>
+    apiClient.post(
+      `/api/v1/inventory-production/production-batches/${id}/variance/review`,
+      data,
+    ),
+};

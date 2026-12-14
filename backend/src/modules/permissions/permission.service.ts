@@ -1,0 +1,177 @@
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { PermissionEntity } from '../roles/entities/role.entity.js';
+import { CreatePermissionDto, ListPermissionsDto } from './dto/permission.dto.js';
+
+@Injectable()
+export class PermissionService {
+  constructor(
+    @InjectRepository(PermissionEntity)
+    private permissionRepository: Repository<PermissionEntity>,
+  ) {}
+
+  async createPermission(createPermissionDto: CreatePermissionDto): Promise<PermissionEntity> {
+    const existing = await this.permissionRepository.findOneBy({
+      module: createPermissionDto.module,
+      action: createPermissionDto.action,
+    } as any);
+
+    if (existing) {
+      throw new ConflictException(`Permission ${createPermissionDto.module}:${createPermissionDto.action} already exists`);
+    }
+
+    const permission = this.permissionRepository.create(createPermissionDto);
+    return this.permissionRepository.save(permission);
+  }
+
+  async getPermissionById(id: string): Promise<PermissionEntity> {
+    const permission = await this.permissionRepository.findOneBy({
+      id,
+    } as any);
+
+    if (!permission) {
+      throw new NotFoundException(`Permission with ID ${id} not found`);
+    }
+
+    return permission;
+  }
+
+  async listPermissions(filters?: ListPermissionsDto): Promise<PermissionEntity[]> {
+    const query = this.permissionRepository.createQueryBuilder('permission');
+
+    if (filters?.module) {
+      query.andWhere('permission.module = :module', { module: filters.module });
+    }
+
+    if (filters?.action) {
+      query.andWhere('permission.action = :action', { action: filters.action });
+    }
+
+    if (filters?.status) {
+      query.andWhere('permission.status = :status', { status: filters.status });
+    } else {
+      query.andWhere('permission.status = :status', { status: 'active' });
+    }
+
+    return query.orderBy('permission.module', 'ASC').addOrderBy('permission.action', 'ASC').getMany();
+  }
+
+  async getAllPermissions(): Promise<PermissionEntity[]> {
+    return this.permissionRepository.find({
+      order: {
+        module: 'ASC',
+        action: 'ASC',
+      },
+    });
+  }
+
+  async getPermissionsByModule(module: string): Promise<PermissionEntity[]> {
+    return this.permissionRepository.find({
+      where: { module, status: 'active' } as any,
+      order: { action: 'ASC' },
+    });
+  }
+
+  async seedDefaultPermissions(): Promise<void> {
+    const defaultPermissions = [
+      // Company Management
+      { module: 'company', action: 'view', description: 'View company details' },
+      { module: 'company', action: 'create', description: 'Create new company' },
+      { module: 'company', action: 'edit', description: 'Edit company details' },
+      { module: 'company', action: 'configure', description: 'Configure company settings' },
+
+      // Mill Management
+      { module: 'mill', action: 'view', description: 'View mill details' },
+      { module: 'mill', action: 'create', description: 'Create new mill' },
+      { module: 'mill', action: 'edit', description: 'Edit mill details' },
+
+      // Employee and organization management
+      { module: 'employees', action: 'view', description: 'View employees and organization structure' },
+      { module: 'employees', action: 'create', description: 'Create employees' },
+      { module: 'employees', action: 'edit', description: 'Edit or terminate employees' },
+      { module: 'employees', action: 'configure', description: 'Manage departments and designations' },
+
+      // User Management
+      { module: 'user', action: 'view', description: 'View user details' },
+      { module: 'user', action: 'create', description: 'Create new user' },
+      { module: 'user', action: 'edit', description: 'Edit user details' },
+      { module: 'user', action: 'delete', description: 'Delete user (soft delete)' },
+
+      // Role Management
+      { module: 'role', action: 'view', description: 'View roles' },
+      { module: 'role', action: 'create', description: 'Create new role' },
+      { module: 'role', action: 'edit', description: 'Edit role' },
+      { module: 'role', action: 'delete', description: 'Delete role' },
+
+      // Permission Management
+      { module: 'permission', action: 'view', description: 'View permissions' },
+      { module: 'permission', action: 'configure', description: 'Configure permissions' },
+
+      // Procurement
+      { module: 'procurement', action: 'view', description: 'View procurement details' },
+      { module: 'procurement', action: 'create', description: 'Create procurement' },
+      { module: 'procurement', action: 'edit', description: 'Edit procurement' },
+      { module: 'procurement', action: 'verify', description: 'Verify procurement' },
+      { module: 'procurement', action: 'approve', description: 'Approve procurement' },
+      { module: 'procurement', action: 'post', description: 'Post procurement to ledger' },
+
+      // Inventory
+      { module: 'inventory', action: 'view', description: 'View inventory' },
+      { module: 'inventory', action: 'create', description: 'Create inventory transaction' },
+      { module: 'inventory', action: 'edit', description: 'Edit inventory' },
+      { module: 'inventory', action: 'verify', description: 'Verify inventory count' },
+
+      // Production
+      { module: 'production', action: 'view', description: 'View production batches' },
+      { module: 'production', action: 'create', description: 'Create production batch' },
+      { module: 'production', action: 'edit', description: 'Edit production batch' },
+      { module: 'production', action: 'approve', description: 'Approve production output' },
+
+      // Quality & Finished Goods
+      { module: 'quality', action: 'view', description: 'View quality inspections' },
+      { module: 'quality', action: 'create', description: 'Create quality inspections' },
+      { module: 'quality', action: 'approve', description: 'Approve quality dispositions' },
+      { module: 'finished_goods', action: 'view', description: 'View finished-goods lots' },
+      { module: 'finished_goods', action: 'create', description: 'Create and package finished goods' },
+      { module: 'finished_goods', action: 'edit', description: 'Update finished-goods records' },
+
+      // Sales
+      { module: 'sales', action: 'view', description: 'View sales orders' },
+      { module: 'sales', action: 'create', description: 'Create sales order' },
+      { module: 'sales', action: 'edit', description: 'Edit sales order' },
+      { module: 'sales', action: 'approve', description: 'Approve sales order' },
+
+      // Finance & Accounting
+      { module: 'finance', action: 'view', description: 'View financial reports' },
+      { module: 'finance', action: 'post', description: 'Post journal entries' },
+      { module: 'finance', action: 'approve', description: 'Approve financial transactions' },
+      { module: 'finance', action: 'configure', description: 'Configure chart of accounts' },
+
+      // Audit & Reports
+      { module: 'audit', action: 'view', description: 'View audit logs' },
+      { module: 'report', action: 'view', description: 'View reports' },
+      { module: 'report', action: 'export', description: 'Export reports' },
+      {
+        module: 'operations_dashboard',
+        action: 'view',
+        description: 'View operations dashboard for explicitly assigned mills',
+      },
+    ];
+
+    for (const perm of defaultPermissions) {
+      const existing = await this.permissionRepository.findOneBy({
+        module: perm.module,
+        action: perm.action,
+      } as any);
+
+      if (!existing) {
+        const permission = this.permissionRepository.create({
+          ...perm,
+          status: 'active',
+        });
+        await this.permissionRepository.save(permission);
+      }
+    }
+  }
+}

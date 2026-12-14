@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { typeOrmConfig } from './database/typeorm.config.js';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+
+// Module imports
+import { CompanyModule } from './modules/company/company.module.js';
+import { RoleModule } from './modules/roles/role.module.js';
+import { PermissionModule } from './modules/permissions/permission.module.js';
+import { AuditModule } from './modules/audit/audit.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { InventoryProductionModule } from './modules/inventory-production/inventory-production.module.js';
+import { QualityFinishedGoodsModule } from './modules/quality-finished-goods/quality-finished-goods.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { EmployeeModule } from './modules/employees/employee.module.js';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      envFilePath: '.env',
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRoot(typeOrmConfig),
+    CompanyModule,
+    RoleModule,
+    PermissionModule,
+    AuditModule,
+    AuthModule,
+    InventoryProductionModule,
+    QualityFinishedGoodsModule,
+    DashboardModule,
+    EmployeeModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
