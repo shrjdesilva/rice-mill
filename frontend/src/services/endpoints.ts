@@ -440,6 +440,44 @@ export const PaddyPricingAPI = {
   calculatePrice: (data: any) => apiClient.post('/api/v1/paddy-pricing/calculate', data),
 };
 
+// Phase 3: Procurement, Weighbridge & Fleet API endpoints (M13-M15)
+export const ProcurementAPI = {
+  // M15 Fleet
+  listVehicles: () => apiClient.get('/api/v1/procurement/vehicles'),
+  createVehicle: (data: any) => apiClient.post('/api/v1/procurement/vehicles', data),
+  listDrivers: () => apiClient.get('/api/v1/procurement/drivers'),
+  createDriver: (data: any) => apiClient.post('/api/v1/procurement/drivers', data),
+  listTrips: (mill_id?: string) =>
+    apiClient.get('/api/v1/procurement/trips', { params: mill_id ? { mill_id } : undefined }),
+  createTrip: (data: any) => apiClient.post('/api/v1/procurement/trips', data),
+
+  // M14 Weighbridge
+  listDevices: () => apiClient.get('/api/v1/procurement/weighbridge/devices'),
+  createDevice: (data: any) => apiClient.post('/api/v1/procurement/weighbridge/devices', data),
+  listTickets: (mill_id?: string) =>
+    apiClient.get('/api/v1/procurement/weighbridge/tickets', {
+      params: mill_id ? { mill_id } : undefined,
+    }),
+  createTicket: (data: any) => apiClient.post('/api/v1/procurement/weighbridge/tickets', data),
+  completeTicketTare: (id: string, tare_weight_kg: number) =>
+    apiClient.post(`/api/v1/procurement/weighbridge/tickets/${id}/complete-tare`, {
+      tare_weight_kg,
+    }),
+  verifyTicket: (id: string) =>
+    apiClient.post(`/api/v1/procurement/weighbridge/tickets/${id}/verify`),
+  voidTicket: (id: string, void_reason: string) =>
+    apiClient.post(`/api/v1/procurement/weighbridge/tickets/${id}/void`, { void_reason }),
+
+  // M13 Paddy Purchases
+  listPurchases: (params?: { mill_id?: string; status?: string }) =>
+    apiClient.get('/api/v1/procurement/purchases', { params }),
+  createPurchase: (data: any) => apiClient.post('/api/v1/procurement/purchases', data),
+  approvePurchase: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/procurement/purchases/${id}/approve`, { approval_notes }),
+  rejectPurchase: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/procurement/purchases/${id}/reject`, { approval_notes }),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),

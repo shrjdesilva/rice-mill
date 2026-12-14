@@ -18,6 +18,7 @@ import { EmployeeModule } from './modules/employees/employee.module.js';
 import { SystemConfigModule } from './modules/system-config/system-config.module.js';
 import { FarmerModule } from './modules/farmers/farmer.module.js';
 import { PaddyPricingModule } from './modules/paddy-pricing/paddy-pricing.module.js';
+import { ProcurementModule } from './modules/procurement/procurement.module.js';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { PaddyPricingModule } from './modules/paddy-pricing/paddy-pricing.module
     SystemConfigModule,
     FarmerModule,
     PaddyPricingModule,
+    ProcurementModule,
   ],
   controllers: [AppController],
   providers: [AppService],
