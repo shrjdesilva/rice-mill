@@ -10,6 +10,8 @@ import EmployeesPage from './pages/EmployeesPage';
 import RolesPage from './pages/RolesPage';
 import AuditPage from './pages/AuditPage';
 import SystemConfigPage from './pages/SystemConfigPage';
+import FarmersPage from './pages/FarmersPage';
+import PaddyVarietiesPricingPage from './pages/PaddyVarietiesPricingPage';
 import PaddyInventoryPage from './pages/PaddyInventoryPage';
 import ProductionBatchesPage from './pages/ProductionBatchesPage';
 import FinishedGoodsQualityPage from './pages/FinishedGoodsQualityPage';
@@ -153,6 +155,26 @@ function App() {
             <PrivateRoute>
               <PermissionRoute module="audit" action="view">
                 <AuditPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/farmers"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="procurement" action="view">
+                <FarmersPage />
+              </PermissionRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/paddy-pricing"
+          element={
+            <PrivateRoute>
+              <PermissionRoute module="procurement" action="view">
+                <PaddyVarietiesPricingPage />
               </PermissionRoute>
             </PrivateRoute>
           }

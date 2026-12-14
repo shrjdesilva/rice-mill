@@ -16,6 +16,8 @@ import { QualityFinishedGoodsModule } from './modules/quality-finished-goods/qua
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { EmployeeModule } from './modules/employees/employee.module.js';
 import { SystemConfigModule } from './modules/system-config/system-config.module.js';
+import { FarmerModule } from './modules/farmers/farmer.module.js';
+import { PaddyPricingModule } from './modules/paddy-pricing/paddy-pricing.module.js';
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { SystemConfigModule } from './modules/system-config/system-config.module
     DashboardModule,
     EmployeeModule,
     SystemConfigModule,
+    FarmerModule,
+    PaddyPricingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -383,6 +383,63 @@ export const SystemConfigAPI = {
   seedDefaults: () => apiClient.post('/api/v1/system-config/seed-defaults'),
 };
 
+// Phase 2: Farmers & Farms API endpoints (M11)
+export const FarmersAPI = {
+  listFarmers: (params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    district?: string;
+    status?: string;
+  }) => apiClient.get('/api/v1/farmers', { params }),
+
+  checkDuplicate: (data: { nic_number?: string; phone?: string; full_name?: string }) =>
+    apiClient.post('/api/v1/farmers/check-duplicate', data),
+
+  getFarmer: (id: string) => apiClient.get(`/api/v1/farmers/${id}`),
+
+  createFarmer: (data: any) => apiClient.post('/api/v1/farmers', data),
+
+  updateFarmer: (id: string, data: any) => apiClient.put(`/api/v1/farmers/${id}`, data),
+
+  listFarms: (farmerId: string) => apiClient.get(`/api/v1/farmers/${farmerId}/farms`),
+
+  createFarm: (farmerId: string, data: any) =>
+    apiClient.post(`/api/v1/farmers/${farmerId}/farms`, data),
+
+  updateFarm: (farmerId: string, farmId: string, data: any) =>
+    apiClient.put(`/api/v1/farmers/${farmerId}/farms/${farmId}`, data),
+};
+
+// Phase 2: Paddy Varieties & Pricing API endpoints (M12)
+export const PaddyPricingAPI = {
+  listVarieties: () => apiClient.get('/api/v1/paddy-pricing/varieties'),
+
+  createVariety: (data: any) => apiClient.post('/api/v1/paddy-pricing/varieties', data),
+
+  seedDefaultVarieties: () =>
+    apiClient.post('/api/v1/paddy-pricing/varieties/seed-defaults'),
+
+  updateVariety: (id: string, data: any) =>
+    apiClient.put(`/api/v1/paddy-pricing/varieties/${id}`, data),
+
+  listPriceRules: (params?: {
+    variety_id?: string;
+    approval_status?: string;
+    season?: string;
+  }) => apiClient.get('/api/v1/paddy-pricing/rules', { params }),
+
+  createPriceRule: (data: any) => apiClient.post('/api/v1/paddy-pricing/rules', data),
+
+  approvePriceRule: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/paddy-pricing/rules/${id}/approve`, { approval_notes }),
+
+  rejectPriceRule: (id: string, approval_notes: string) =>
+    apiClient.post(`/api/v1/paddy-pricing/rules/${id}/reject`, { approval_notes }),
+
+  calculatePrice: (data: any) => apiClient.post('/api/v1/paddy-pricing/calculate', data),
+};
+
 // User/Profile API
 export const UserAPI = {
   getCurrentUser: () => apiClient.get('/users/profile'),

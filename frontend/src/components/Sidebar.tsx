@@ -26,6 +26,12 @@ export default function Sidebar() {
     ...(hasPermission('employees', 'view')
       ? [{ path: '/employees', label: 'Employees', icon: '👥' }]
       : []),
+    ...(hasPermission('procurement', 'view')
+      ? [
+          { path: '/farmers', label: 'Farmers & Farms', icon: '👨‍🌾' },
+          { path: '/paddy-pricing', label: 'Varieties & Pricing', icon: '🏷️' },
+        ]
+      : []),
     ...(hasPermission('operations_dashboard', 'view')
       ? [{ path: '/operations', label: 'Operations', icon: '▦' }]
       : []),
