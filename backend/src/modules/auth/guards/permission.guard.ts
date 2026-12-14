@@ -56,9 +56,9 @@ export class PermissionGuard implements CanActivate {
          AND NOT EXISTS (
            SELECT 1
            FROM employee_permission_overrides ov_deny
-           WHERE ov_deny.company_id = u.company_id
-             AND ov_deny.user_id = u.id
-             AND ov_deny.permission_id = p.id
+           WHERE ov_deny.company_id COLLATE utf8mb4_unicode_ci = u.company_id COLLATE utf8mb4_unicode_ci
+             AND ov_deny.user_id COLLATE utf8mb4_unicode_ci = u.id COLLATE utf8mb4_unicode_ci
+             AND ov_deny.permission_id COLLATE utf8mb4_unicode_ci = p.id COLLATE utf8mb4_unicode_ci
              AND ov_deny.effect = 'DENY'
              AND ov_deny.status = 'ACTIVE'
              AND (ov_deny.valid_from IS NULL OR ov_deny.valid_from <= CURRENT_TIMESTAMP)
@@ -85,9 +85,9 @@ export class PermissionGuard implements CanActivate {
            OR EXISTS (
              SELECT 1
              FROM employee_permission_overrides ov_grant
-             WHERE ov_grant.company_id = u.company_id
-               AND ov_grant.user_id = u.id
-               AND ov_grant.permission_id = p.id
+             WHERE ov_grant.company_id COLLATE utf8mb4_unicode_ci = u.company_id COLLATE utf8mb4_unicode_ci
+               AND ov_grant.user_id COLLATE utf8mb4_unicode_ci = u.id COLLATE utf8mb4_unicode_ci
+               AND ov_grant.permission_id COLLATE utf8mb4_unicode_ci = p.id COLLATE utf8mb4_unicode_ci
                AND ov_grant.effect = 'GRANT'
                AND ov_grant.status = 'ACTIVE'
                AND (ov_grant.valid_from IS NULL OR ov_grant.valid_from <= CURRENT_TIMESTAMP)
@@ -96,9 +96,9 @@ export class PermissionGuard implements CanActivate {
            OR EXISTS (
              SELECT 1
              FROM permission_delegations pd
-             WHERE pd.company_id = u.company_id
-               AND pd.delegate_user_id = u.id
-               AND pd.permission_id = p.id
+             WHERE pd.company_id COLLATE utf8mb4_unicode_ci = u.company_id COLLATE utf8mb4_unicode_ci
+               AND pd.delegate_user_id COLLATE utf8mb4_unicode_ci = u.id COLLATE utf8mb4_unicode_ci
+               AND pd.permission_id COLLATE utf8mb4_unicode_ci = p.id COLLATE utf8mb4_unicode_ci
                AND pd.status = 'ACTIVE'
                AND pd.start_at <= CURRENT_TIMESTAMP
                AND pd.expires_at > CURRENT_TIMESTAMP
