@@ -740,3 +740,52 @@ export const HrPlanningAPI = {
   completeSchedule: (id: string, data: { actual_output_kg: number; notes?: string }) =>
     apiClient.post(`/api/v1/hr-planning/schedules/${id}/complete`, data),
 };
+
+// M24 Advanced Rice Packaging API (Enhancement to QualityFinishedGoodsModule)
+export const AdvancedPackagingAPI = {
+  listBagSizes: () => apiClient.get('/api/v1/quality-finished-goods/packaging/bag-sizes'),
+  seedDefaultBagSizes: () =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/bag-sizes/seed-defaults', {}),
+  createBagSize: (data: any) =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/bag-sizes', data),
+
+  listBagDesigns: () => apiClient.get('/api/v1/quality-finished-goods/packaging/bag-designs'),
+  createBagDesign: (data: any) =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/bag-designs', data),
+
+  listMaterials: (millId?: string) =>
+    apiClient.get('/api/v1/quality-finished-goods/packaging/materials', {
+      params: millId ? { mill_id: millId } : {},
+    }),
+  createMaterial: (data: any) =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/materials', data),
+  recordMaterialMovement: (id: string, data: any) =>
+    apiClient.post(`/api/v1/quality-finished-goods/packaging/materials/${id}/movements`, data),
+
+  listPackingOrders: (millId?: string) =>
+    apiClient.get('/api/v1/quality-finished-goods/packaging/orders', {
+      params: millId ? { mill_id: millId } : {},
+    }),
+  createPackingOrder: (data: any) =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/orders', data),
+  recordPackingOutput: (id: string, data: any) =>
+    apiClient.post(`/api/v1/quality-finished-goods/packaging/orders/${id}/output`, data),
+  listWeightChecks: (id: string) =>
+    apiClient.get(`/api/v1/quality-finished-goods/packaging/orders/${id}/weight-checks`),
+  recordWeightCheck: (id: string, data: any) =>
+    apiClient.post(`/api/v1/quality-finished-goods/packaging/orders/${id}/weight-checks`, data),
+  approvePackingOrder: (id: string, data?: { acknowledge_variance?: boolean; notes?: string }) =>
+    apiClient.post(`/api/v1/quality-finished-goods/packaging/orders/${id}/approve`, data || {}),
+
+  listRepackingOrders: (millId?: string) =>
+    apiClient.get('/api/v1/quality-finished-goods/packaging/repacking', {
+      params: millId ? { mill_id: millId } : {},
+    }),
+  createRepackingOrder: (data: any) =>
+    apiClient.post('/api/v1/quality-finished-goods/packaging/repacking', data),
+
+  getReports: (millId?: string) =>
+    apiClient.get('/api/v1/quality-finished-goods/packaging/reports', {
+      params: millId ? { mill_id: millId } : {},
+    }),
+};

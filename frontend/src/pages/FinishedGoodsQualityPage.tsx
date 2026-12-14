@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import MainLayout from '../components/MainLayout';
 import { Modal } from '../components/Modal';
 import { Toast, useToast } from '../components/Toast';
+import { AdvancedPackagingPanel } from '../components/AdvancedPackagingPanel';
 import type {
   CreateFinishedGoodsLotDto,
   CreatePackagingRunDto,
@@ -16,7 +17,7 @@ import {
 } from '../stores/inventoryProductionStore';
 import { useQualityFinishedGoodsStore } from '../stores/qualityFinishedGoodsStore';
 
-type TabId = 'outputs' | 'lots' | 'dispositions' | 'packaging';
+type TabId = 'outputs' | 'lots' | 'dispositions' | 'packaging' | 'advanced_packaging';
 
 interface EligibleOutput {
   batch: ProductionBatch;
@@ -321,6 +322,7 @@ export default function FinishedGoodsQualityPage() {
           {tabButton('lots', 'Finished-Goods Lots', finishedGoodsTotal)}
           {tabButton('dispositions', 'QC Dispositions', dispositions.length)}
           {tabButton('packaging', 'Packaging Runs', packagingRunsTotal)}
+          {tabButton('advanced_packaging', 'Advanced Packaging (M24)')}
         </nav>
 
         {error && (
@@ -453,6 +455,16 @@ export default function FinishedGoodsQualityPage() {
               </table>
             </div>
           </section>
+        )}
+
+        {activeTab === 'advanced_packaging' && (
+          <AdvancedPackagingPanel
+            finishedGoodsLots={finishedGoods}
+            onNotify={(msg, type) => addToast(msg, type)}
+            onRefreshLots={async () => {
+              await fetchFinishedGoods();
+            }}
+          />
         )}
       </div>
 
