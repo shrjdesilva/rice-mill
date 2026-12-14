@@ -851,3 +851,19 @@ export const M03WarehouseAPI = {
   approveTransfer: (id: string) => apiClient.post(`/api/v1/m03/transfers/${id}/approve`, {}),
   recordAudit: (whId: string, data: any) => apiClient.post(`/api/v1/m03/warehouses/${whId}/audits`, data),
 };
+
+// M04 – Extended HR (Advances, Loans, Performance & Documents)
+export const M04HrExtendedAPI = {
+  listAdvances: () => apiClient.get('/api/v1/m04/advances'),
+  createAdvance: (data: any) => apiClient.post('/api/v1/m04/advances', data),
+  approveAdvance: (id: string) => apiClient.post(`/api/v1/m04/advances/${id}/approve`, {}),
+  listLoans: () => apiClient.get('/api/v1/m04/loans'),
+  createLoan: (data: any) => apiClient.post('/api/v1/m04/loans', data),
+  approveLoan: (id: string) => apiClient.post(`/api/v1/m04/loans/${id}/approve`, {}),
+  repayLoan: (id: string, repayment_lkr: number) =>
+    apiClient.post(`/api/v1/m04/loans/${id}/repay`, { repayment_lkr }),
+  listPerformance: () => apiClient.get('/api/v1/m04/performance'),
+  createPerformance: (data: any) => apiClient.post('/api/v1/m04/performance', data),
+  listDocuments: () => apiClient.get('/api/v1/m04/documents'),
+  uploadDocument: (data: any) => apiClient.post('/api/v1/m04/documents', data),
+};

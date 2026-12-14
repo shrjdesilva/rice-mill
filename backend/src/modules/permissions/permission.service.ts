@@ -135,6 +135,10 @@ export class PermissionService {
       { module: 'employees', action: 'create', description: 'Create employees' },
       { module: 'employees', action: 'edit', description: 'Edit or terminate employees' },
       { module: 'employees', action: 'configure', description: 'Manage departments and designations' },
+      { module: 'employees', action: 'advances.manage', description: 'Manage and approve employee salary advances' },
+      { module: 'employees', action: 'loans.manage', description: 'Manage and approve employee loans' },
+      { module: 'employees', action: 'performance.manage', description: 'Record employee performance reviews' },
+      { module: 'employees', action: 'documents.manage', description: 'Manage employee HR documents' },
 
       // User Management
       { module: 'user', action: 'view', description: 'View user details' },

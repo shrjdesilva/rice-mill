@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
 import type { Column } from '../components/DataTable';
 import { DataTable } from '../components/DataTable';
+import { HrExtendedPanel } from '../components/HrExtendedPanel';
 import { Modal } from '../components/Modal';
 import { Toast, useToast } from '../components/Toast';
 import { useAuthStore } from '../hooks/useAuthStore';
@@ -269,6 +270,11 @@ export default function EmployeesPage() {
           pageSize={10}
           total={total}
           onPageChange={fetchEmployees}
+        />
+
+        <HrExtendedPanel
+          employees={employees}
+          onNotify={(msg, type) => addToast(msg, type)}
         />
       </div>
 
