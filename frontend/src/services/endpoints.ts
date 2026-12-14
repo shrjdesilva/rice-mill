@@ -789,3 +789,30 @@ export const AdvancedPackagingAPI = {
       params: millId ? { mill_id: millId } : {},
     }),
 };
+
+// M01 – Enterprise Company Management API
+export const M01CompanyAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m01/companies/dashboard'),
+  listDirectory: (params?: { search?: string; status?: string; page?: number; limit?: number }) =>
+    apiClient.get('/api/v1/m01/companies/directory', { params }),
+  register: (data: any) => apiClient.post('/api/v1/m01/companies/register', data),
+  getProfile: (id: string) => apiClient.get(`/api/v1/m01/companies/${id}/profile`),
+  upsertLegal: (id: string, data: any) => apiClient.put(`/api/v1/m01/companies/${id}/legal`, data),
+  addAddress: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/addresses`, data),
+  addContact: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/contacts`, data),
+  addActivity: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/activities`, data),
+  addDirector: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/directors`, data),
+  addShareholder: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/shareholders`, data),
+  uploadDocument: (id: string, data: any) => apiClient.post(`/api/v1/m01/companies/${id}/documents`, data),
+  verifyDocument: (id: string, docId: string) =>
+    apiClient.post(`/api/v1/m01/companies/${id}/documents/${docId}/verify`, {}),
+  upsertBranding: (id: string, data: any) => apiClient.put(`/api/v1/m01/companies/${id}/branding`, data),
+  upsertFinancialIdentity: (id: string, data: any) =>
+    apiClient.put(`/api/v1/m01/companies/${id}/financial-identity`, data),
+  submit: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/submit`, { reason }),
+  approve: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/approve`, { reason }),
+  reject: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/reject`, { reason }),
+  suspend: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/suspend`, { reason }),
+  reactivate: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/reactivate`, { reason }),
+  close: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/close`, { reason }),
+};

@@ -3,11 +3,47 @@ import { BaseEntity } from '../../../common/entities/base.entity.js';
 
 @Entity('companies')
 export class CompanyEntity extends BaseEntity {
+  @Column({ type: 'varchar', length: 32, nullable: true })
+  company_code: string | null;
+
   @Column({ type: 'varchar', length: 255, unique: true })
   name: string;
 
   @Column({ type: 'varchar', length: 255, nullable: true })
+  legal_name: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  trading_name: string | null;
+
+  @Column({ type: 'varchar', length: 50, default: 'PVT_LTD' })
+  company_type: string;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
   registration_number: string;
+
+  @Column({ type: 'date', nullable: true })
+  registration_date: string | null;
+
+  @Column({ type: 'varchar', length: 80, default: 'Sri Lanka' })
+  country: string;
+
+  @Column({ type: 'varchar', length: 120, default: 'Rice Milling & Grain Processing' })
+  industry: string;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  main_business_activity: string | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  website: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  tin_number: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  vat_number: string | null;
+
+  @Column({ type: 'varchar', length: 60, nullable: true })
+  svat_number: string | null;
 
   @Column({ type: 'text', nullable: true })
   address: string;
@@ -18,14 +54,23 @@ export class CompanyEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 255, nullable: true })
   email: string;
 
-  @Column({ type: 'varchar', length: 50, default: 'active' })
-  status: string; // active, inactive, suspended
+  @Column({ type: 'varchar', length: 50, default: 'ACTIVE' })
+  status: string; // DRAFT, PENDING_APPROVAL, ACTIVE, SUSPENDED, INACTIVE, CLOSED
 
   @Column({ type: 'varchar', length: 10, default: 'LKR' })
-  currency: string; // Sri Lankan Rupee
+  currency: string;
 
   @Column({ type: 'varchar', length: 50, default: 'Asia/Colombo' })
   timezone: string;
+
+  @Column({ type: 'char', length: 36, nullable: true })
+  submitted_by: string | null;
+
+  @Column({ type: 'char', length: 36, nullable: true })
+  approved_by: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  approved_at: Date | null;
 
   @OneToMany(() => MillEntity, (mill) => mill.company)
   mills: MillEntity[];

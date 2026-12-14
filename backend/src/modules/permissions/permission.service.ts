@@ -75,11 +75,27 @@ export class PermissionService {
 
   async seedDefaultPermissions(): Promise<void> {
     const defaultPermissions = [
-      // Company Management
-      { module: 'company', action: 'view', description: 'View company details' },
-      { module: 'company', action: 'create', description: 'Create new company' },
-      { module: 'company', action: 'edit', description: 'Edit company details' },
+      // Company Management (M01 Granular Permissions)
+      { module: 'company', action: 'view', description: 'View company directory and profile' },
+      { module: 'company', action: 'create', description: 'Register new legal company' },
+      { module: 'company', action: 'edit', description: 'Edit company registration details' },
       { module: 'company', action: 'configure', description: 'Configure company settings' },
+      { module: 'company', action: 'submit', description: 'Submit company for approval' },
+      { module: 'company', action: 'approve', description: 'Approve company registration or status change' },
+      { module: 'company', action: 'reject', description: 'Reject company approval request' },
+      { module: 'company', action: 'suspend', description: 'Suspend active company' },
+      { module: 'company', action: 'reactivate', description: 'Reactivate suspended or inactive company' },
+      { module: 'company', action: 'close', description: 'Close legal company entity' },
+      { module: 'company', action: 'documents.view', description: 'View company legal documents' },
+      { module: 'company', action: 'documents.upload', description: 'Upload company document versions' },
+      { module: 'company', action: 'documents.verify', description: 'Verify company legal documents' },
+      { module: 'company', action: 'directors.manage', description: 'Manage company directors and signatories' },
+      { module: 'company', action: 'ownership.manage', description: 'Manage shareholders and ownership records' },
+      { module: 'company', action: 'branding.manage', description: 'Manage company branding and templates' },
+      { module: 'company', action: 'financial_identity.view', description: 'View company financial identity' },
+      { module: 'company', action: 'financial_identity.manage', description: 'Manage company financial identity' },
+      { module: 'company', action: 'reports.view', description: 'View M01 company reports' },
+      { module: 'company', action: 'audit.view', description: 'View M01 company audit history' },
 
       // Mill Management
       { module: 'mill', action: 'view', description: 'View mill details' },
