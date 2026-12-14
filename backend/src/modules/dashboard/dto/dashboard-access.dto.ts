@@ -2,6 +2,7 @@ import {
   IsBoolean,
   IsDateString,
   IsEmail,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -48,4 +49,25 @@ export class CreateAdminUserDto {
 export class UpdateUserStatusDto {
   @IsBoolean()
   is_active: boolean;
+}
+
+export class ResetUserPasswordDto {
+  @IsString()
+  @MinLength(8)
+  new_password: string;
+}
+
+export class CreateAccessReviewDto {
+  @IsUUID()
+  target_user_id: string;
+
+  @IsString()
+  review_period: string;
+
+  @IsIn(['CERTIFIED', 'REVOKE_REQUIRED', 'MODIFIED'])
+  decision: string;
+
+  @IsOptional()
+  @IsString()
+  notes?: string;
 }

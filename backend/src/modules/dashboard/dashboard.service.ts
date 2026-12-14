@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -595,6 +596,103 @@ export class DashboardService {
         is_active: updated.is_active,
       };
     });
+  }
+
+  async resetUserPassword(userId: string, newPassword: string, actorId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const userRepo = manager.getRepository(UserEntity);
+      const user = await userRepo.findOne({ where: { id: userId } });
+      if (!user) throw new NotFoundException('User account not found');
+
+      user.password_hash = await bcrypt.hash(newPassword, 10);
+      user.refresh_token_hash = null as any;
+      await userRepo.save(user);
+
+      await this.writeAudit(manager, actorId, user.id, 'reset_user_password', {
+        email: user.email,
+        sessions_revoked: true,
+      });
+
+      return { id: user.id, email: user.email, password_reset: true };
+    });
+  }
+
+  async revokeUserSessions(userId: string, actorId: string) {
+    return this.dataSource.transaction(async (manager) => {
+      const userRepo = manager.getRepository(UserEntity);
+      const user = await userRepo.findOne({ where: { id: userId } });
+      if (!user) throw new NotFoundException('User account not found');
+
+      user.refresh_token_hash = null as any;
+      user.refresh_token_expires_at = null as any;
+      await userRepo.save(user);
+
+      await this.writeAudit(manager, actorId, user.id, 'revoke_user_sessions', {
+        email: user.email,
+      });
+
+      return { id: user.id, email: user.email, sessions_revoked: true };
+    });
+  }
+
+  async listLoginHistory(companyId: string) {
+    return this.dataSource.query(
+      `SELECT id, user_id, email, status, ip_address, failure_reason, created_at
+       FROM user_login_history
+       WHERE company_id = ? OR company_id IS NULL
+       ORDER BY created_at DESC
+       LIMIT 100`,
+      [companyId],
+    );
+  }
+
+  async listAccessReviews(companyId: string) {
+    return this.dataSource.query(
+      `SELECT r.id, r.review_code, r.target_user_id, u.email AS target_email,
+              r.review_period, r.decision, r.notes, r.reviewed_by, r.reviewed_at
+       FROM user_access_reviews r
+       LEFT JOIN users u ON u.id = r.target_user_id
+       WHERE r.company_id = ?
+       ORDER BY r.reviewed_at DESC
+       LIMIT 100`,
+      [companyId],
+    );
+  }
+
+  async createAccessReview(
+    companyId: string,
+    dto: { target_user_id: string; review_period: string; decision: string; notes?: string },
+    reviewerId: string,
+  ) {
+    if (dto.target_user_id === reviewerId) {
+      throw new ForbiddenException(
+        'Segregation of duties violation: administrators cannot self-certify their own access review',
+      );
+    }
+
+    const id = randomUUID();
+    const countRows = await this.dataSource.query(
+      `SELECT COUNT(*) AS cnt FROM user_access_reviews WHERE company_id = ?`,
+      [companyId],
+    );
+    const nextNum = Number(countRows[0]?.cnt ?? 0) + 1;
+    const reviewCode = `REV-${String(nextNum).padStart(5, '0')}`;
+
+    await this.dataSource.query(
+      `INSERT INTO user_access_reviews
+       (id, company_id, review_code, target_user_id, review_period, decision, notes, reviewed_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, companyId, reviewCode, dto.target_user_id, dto.review_period, dto.decision, dto.notes || null, reviewerId],
+    );
+
+    return {
+      id,
+      review_code: reviewCode,
+      target_user_id: dto.target_user_id,
+      review_period: dto.review_period,
+      decision: dto.decision,
+      reviewed_by: reviewerId,
+    };
   }
 
   private async writeAudit(

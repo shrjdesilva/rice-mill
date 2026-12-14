@@ -343,6 +343,18 @@ export const DashboardAPI = {
     apiClient.post('/api/v1/dashboard/admin/users', data),
   updateAdminUserStatus: (id: string, is_active: boolean) =>
     apiClient.patch(`/api/v1/dashboard/admin/users/${id}/status`, { is_active }),
+  resetAdminUserPassword: (id: string, new_password: string) =>
+    apiClient.post(`/api/v1/dashboard/admin/users/${id}/reset-password`, { new_password }),
+  revokeAdminUserSessions: (id: string) =>
+    apiClient.post(`/api/v1/dashboard/admin/users/${id}/revoke-sessions`, {}),
+  listLoginHistory: () => apiClient.get('/api/v1/dashboard/admin/login-history'),
+  listAccessReviews: () => apiClient.get('/api/v1/dashboard/admin/access-reviews'),
+  createAccessReview: (data: {
+    target_user_id: string;
+    review_period: string;
+    decision: string;
+    notes?: string;
+  }) => apiClient.post('/api/v1/dashboard/admin/access-reviews', data),
   listAdminMills: () => apiClient.get<AdminDashboardMill[]>('/api/v1/dashboard/admin/mills'),
   listAdminRoles: () => apiClient.get('/api/v1/dashboard/admin/roles'),
   listMillAccess: () => apiClient.get('/api/v1/dashboard/admin/mill-access'),

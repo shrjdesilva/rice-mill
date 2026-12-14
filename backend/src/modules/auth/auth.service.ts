@@ -8,6 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { randomUUID } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import { UserEntity } from './entities/user.entity.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -85,6 +86,7 @@ export class AuthService {
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
 
     if (!isPasswordValid) {
+      await this.recordLoginAttempt(user.company_id, user.id, email, 'FAILED_INVALID_PASSWORD', 'Invalid password');
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -97,8 +99,30 @@ export class AuthService {
     user.refresh_token_hash = await bcrypt.hash(refresh_token, 10);
     user.refresh_token_expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     await this.usersRepository.save(user);
+    await this.recordLoginAttempt(user.company_id, user.id, email, 'SUCCESS', null);
 
     return this.formatAuthResponse(user, access_token, refresh_token, expires_in);
+  }
+
+  private async recordLoginAttempt(
+    companyId: string | null,
+    userId: string | null,
+    email: string,
+    status: string,
+    failureReason: string | null,
+  ): Promise<void> {
+    try {
+      const mgr = (this.usersRepository as any)?.manager;
+      if (mgr?.query) {
+        await mgr.query(
+          `INSERT INTO user_login_history (id, company_id, user_id, email, status, failure_reason)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [randomUUID(), companyId, userId, email, status, failureReason],
+        );
+      }
+    } catch {
+      // Non-blocking audit write
+    }
   }
 
   async refreshToken(refresh_token: string): Promise<{ access_token: string; expires_in: number }> {

@@ -15,8 +15,10 @@ import { JwtAuthGuard } from '../auth/guards/jwt.guard.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
 import {
   AssignUserRoleDto,
+  CreateAccessReviewDto,
   CreateAdminUserDto,
   GrantMillAccessDto,
+  ResetUserPasswordDto,
   UpdateUserStatusDto,
 } from './dto/dashboard-access.dto.js';
 import { DashboardService } from './dashboard.service.js';
@@ -67,6 +69,47 @@ export class DashboardController {
     @CurrentUser('userId') actorId: string,
   ) {
     return this.dashboardService.updateUserStatus(id, dto.is_active, actorId);
+  }
+
+  @Post('admin/users/:id/reset-password')
+  @RequirePermission('system_admin', 'view')
+  resetUserPassword(
+    @Param('id') id: string,
+    @Body() dto: ResetUserPasswordDto,
+    @CurrentUser('userId') actorId: string,
+  ) {
+    return this.dashboardService.resetUserPassword(id, dto.new_password, actorId);
+  }
+
+  @Post('admin/users/:id/revoke-sessions')
+  @RequirePermission('system_admin', 'view')
+  revokeUserSessions(
+    @Param('id') id: string,
+    @CurrentUser('userId') actorId: string,
+  ) {
+    return this.dashboardService.revokeUserSessions(id, actorId);
+  }
+
+  @Get('admin/login-history')
+  @RequirePermission('system_admin', 'view')
+  listLoginHistory(@CurrentUser('companyId') companyId: string) {
+    return this.dashboardService.listLoginHistory(companyId);
+  }
+
+  @Get('admin/access-reviews')
+  @RequirePermission('system_admin', 'view')
+  listAccessReviews(@CurrentUser('companyId') companyId: string) {
+    return this.dashboardService.listAccessReviews(companyId);
+  }
+
+  @Post('admin/access-reviews')
+  @RequirePermission('system_admin', 'view')
+  createAccessReview(
+    @Body() dto: CreateAccessReviewDto,
+    @CurrentUser('companyId') companyId: string,
+    @CurrentUser('userId') reviewerId: string,
+  ) {
+    return this.dashboardService.createAccessReview(companyId, dto, reviewerId);
   }
 
   @Get('admin/mills')
