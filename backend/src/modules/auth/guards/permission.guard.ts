@@ -33,37 +33,83 @@ export class PermissionGuard implements CanActivate {
       throw new UnauthorizedException('Authenticated user scope is missing');
     }
 
+    /**
+     * M06 Centralized Permission Resolution (Single Atomic Query):
+     * 1. Explicit active DENY override ALWAYS wins (NOT EXISTS check).
+     * 2. Active non-expired Role Grant (user_roles + role_permissions).
+     * 3. Active non-expired Individual GRANT override (employee_permission_overrides).
+     * 4. Active non-expired Permission Delegation (permission_delegations).
+     * 5. Missing grant = Deny by default.
+     */
     const grants = await this.dataSource.query(
       `SELECT 1 AS allowed
-       FROM user_roles ur
-       INNER JOIN users u
-         ON u.id = ur.user_id
-        AND u.company_id = ?
-         AND u.is_active = 1
-        AND u.deleted_at IS NULL
-       INNER JOIN roles r
-         ON r.id = ur.role_id
-        AND r.company_id = u.company_id
-        AND r.status = 'active'
-        AND r.deleted_at IS NULL
-       INNER JOIN role_permissions rp ON rp.role_id = r.id
+       FROM users u
        INNER JOIN permissions p
-         ON p.id = rp.permission_id
-        AND p.module = ?
+         ON p.module = ?
         AND p.action = ?
         AND p.status = 'active'
         AND p.deleted_at IS NULL
-       WHERE ur.user_id = ?
-         AND ur.status IN ('active', 'temporary_delegated')
-        AND ur.deleted_at IS NULL
-         AND (ur.valid_from IS NULL OR ur.valid_from <= CURRENT_TIMESTAMP)
-         AND (ur.valid_until IS NULL OR ur.valid_until > CURRENT_TIMESTAMP)
+       WHERE u.id = ?
+         AND u.company_id = ?
+         AND u.is_active = 1
+         AND u.deleted_at IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+           FROM employee_permission_overrides ov_deny
+           WHERE ov_deny.company_id = u.company_id
+             AND ov_deny.user_id = u.id
+             AND ov_deny.permission_id = p.id
+             AND ov_deny.effect = 'DENY'
+             AND ov_deny.status = 'ACTIVE'
+             AND (ov_deny.valid_from IS NULL OR ov_deny.valid_from <= CURRENT_TIMESTAMP)
+             AND (ov_deny.valid_until IS NULL OR ov_deny.valid_until > CURRENT_TIMESTAMP)
+         )
+         AND (
+           EXISTS (
+             SELECT 1
+             FROM user_roles ur
+             INNER JOIN roles r
+               ON r.id = ur.role_id
+              AND r.company_id = u.company_id
+              AND r.status = 'active'
+              AND r.deleted_at IS NULL
+             INNER JOIN role_permissions rp
+               ON rp.role_id = r.id
+              AND rp.permission_id = p.id
+             WHERE ur.user_id = u.id
+               AND ur.status IN ('active', 'temporary_delegated')
+               AND ur.deleted_at IS NULL
+               AND (ur.valid_from IS NULL OR ur.valid_from <= CURRENT_TIMESTAMP)
+               AND (ur.valid_until IS NULL OR ur.valid_until > CURRENT_TIMESTAMP)
+           )
+           OR EXISTS (
+             SELECT 1
+             FROM employee_permission_overrides ov_grant
+             WHERE ov_grant.company_id = u.company_id
+               AND ov_grant.user_id = u.id
+               AND ov_grant.permission_id = p.id
+               AND ov_grant.effect = 'GRANT'
+               AND ov_grant.status = 'ACTIVE'
+               AND (ov_grant.valid_from IS NULL OR ov_grant.valid_from <= CURRENT_TIMESTAMP)
+               AND (ov_grant.valid_until IS NULL OR ov_grant.valid_until > CURRENT_TIMESTAMP)
+           )
+           OR EXISTS (
+             SELECT 1
+             FROM permission_delegations pd
+             WHERE pd.company_id = u.company_id
+               AND pd.delegate_user_id = u.id
+               AND pd.permission_id = p.id
+               AND pd.status = 'ACTIVE'
+               AND pd.start_at <= CURRENT_TIMESTAMP
+               AND pd.expires_at > CURRENT_TIMESTAMP
+           )
+         )
        LIMIT 1`,
       [
-        user.companyId,
         requiredPermission.module,
         requiredPermission.action,
         user.userId,
+        user.companyId,
       ],
     );
 

@@ -20,8 +20,17 @@ export class PermissionEntity extends BaseEntity {
 
 @Entity('roles')
 export class RoleEntity extends BaseEntity {
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  role_code: string | null;
+
   @Column({ type: 'varchar', length: 255 })
   name: string;
+
+  @Column({ type: 'varchar', length: 50, default: 'OPERATIONAL' })
+  category: string;
+
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  department_name: string | null;
 
   @Column({ type: 'text', nullable: true })
   description: string;

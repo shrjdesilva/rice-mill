@@ -879,3 +879,19 @@ export const M04HrExtendedAPI = {
   listDocuments: () => apiClient.get('/api/v1/m04/documents'),
   uploadDocument: (data: any) => apiClient.post('/api/v1/m04/documents', data),
 };
+
+// M06 – Enterprise RBAC API
+export const M06RbacAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m06/dashboard'),
+  copyRole: (id: string, data: { new_name: string; role_code?: string; category?: string }) =>
+    apiClient.post(`/api/v1/m06/roles/${id}/copy`, data),
+  createOverride: (data: any) => apiClient.post('/api/v1/m06/overrides', data),
+  approveOverride: (id: string) => apiClient.post(`/api/v1/m06/overrides/${id}/approve`, {}),
+  createDataScope: (data: any) => apiClient.post('/api/v1/m06/data-scopes', data),
+  createDelegation: (data: any) => apiClient.post('/api/v1/m06/delegations', data),
+  seedTemplates: () => apiClient.post('/api/v1/m06/templates/seed-defaults', {}),
+  seedConflicts: () => apiClient.post('/api/v1/m06/conflicts/seed-defaults', {}),
+  detectConflicts: () => apiClient.get('/api/v1/m06/conflicts/detect'),
+  emergencyRevoke: (user_id: string, reason: string) =>
+    apiClient.post('/api/v1/m06/emergency-revoke', { user_id, reason }),
+};

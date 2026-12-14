@@ -8,6 +8,7 @@ import { Toast, useToast } from '../components/Toast';
 import type { Role, RoleFormValues } from '../stores/rolesStore';
 import MainLayout from '../components/MainLayout';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { RbacEnterprisePanel } from '../components/RbacEnterprisePanel';
 
 export default function RolesPage() {
   const { roles, permissions, loading, error, page, total, fetchRoles, fetchPermissions, createRole, updateRole, deleteRole, clearError } = useRolesStore();
@@ -147,6 +148,12 @@ export default function RolesPage() {
           pageSize={10}
           total={total}
           onPageChange={fetchRoles}
+        />
+
+        {/* M06 Enterprise RBAC Engine */}
+        <RbacEnterprisePanel
+          permissions={permissions}
+          onNotify={(msg, type) => addToast(msg, type)}
         />
       </div>
 
