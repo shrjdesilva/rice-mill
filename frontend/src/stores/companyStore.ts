@@ -44,9 +44,15 @@ export const useCompanyStore = create<CompanyStore>((set, get) => ({
     set({ loading: true, error: null });
     try {
       const response = await CompanyAPI.listCompanies(page, 10);
+      const companiesList = Array.isArray(response.data)
+        ? response.data
+        : response.data?.data || [];
+      const totalCount = Array.isArray(response.data)
+        ? response.data.length
+        : response.data?.total || companiesList.length;
       set({
-        companies: response.data.data || [],
-        total: response.data.total || 0,
+        companies: companiesList,
+        total: totalCount,
         page,
         loading: false,
       });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export type ToastType = 'success' | 'error' | 'info' | 'warning';
 
@@ -64,20 +64,23 @@ export function Toast({ message, type = 'info', duration = 4000, onClose }: Toas
 export function useToast() {
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; type: ToastType }>>([]);
 
-  const addToast = (message: string, type: ToastType = 'info', duration?: number) => {
-    const id = Math.random().toString(36).substr(2, 9);
-    setToasts((prev) => [...prev, { id, message, type }]);
-
-    if (duration !== 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, duration || 4000);
-    }
-  };
-
-  const removeToast = (id: string) => {
+  const removeToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  };
+  }, []);
+
+  const addToast = useCallback(
+    (message: string, type: ToastType = 'info', duration?: number) => {
+      const id = Math.random().toString(36).slice(2, 11);
+      setToasts((prev) => [...prev, { id, message, type }]);
+
+      if (duration !== 0) {
+        setTimeout(() => {
+          removeToast(id);
+        }, duration || 4000);
+      }
+    },
+    [removeToast],
+  );
 
   return { toasts, addToast, removeToast };
 }
