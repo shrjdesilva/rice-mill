@@ -816,3 +816,26 @@ export const M01CompanyAPI = {
   reactivate: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/reactivate`, { reason }),
   close: (id: string, reason: string) => apiClient.post(`/api/v1/m01/companies/${id}/close`, { reason }),
 };
+
+// M02 – Mill & Branch Management API
+export const M02MillBranchAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m02/dashboard'),
+  getHierarchy: () => apiClient.get('/api/v1/m02/hierarchy'),
+  registerMill: (data: any) => apiClient.post('/api/v1/m02/mills', data),
+  approveMill: (id: string) => apiClient.post(`/api/v1/m02/mills/${id}/approve`, {}),
+  getMillProfile: (id: string) => apiClient.get(`/api/v1/m02/mills/${id}/profile`),
+  addCapacity: (millId: string, data: any) => apiClient.post(`/api/v1/m02/mills/${millId}/capacities`, data),
+  addInfrastructure: (millId: string, data: any) =>
+    apiClient.post(`/api/v1/m02/mills/${millId}/infrastructure`, data),
+  addSchedule: (millId: string, data: any) => apiClient.post(`/api/v1/m02/mills/${millId}/schedules`, data),
+  seedDepartments: (millId: string) => apiClient.post(`/api/v1/m02/mills/${millId}/departments/seed-defaults`, {}),
+  addDepartment: (millId: string, data: any) => apiClient.post(`/api/v1/m02/mills/${millId}/departments`, data),
+  recordShutdown: (millId: string, data: any) => apiClient.post(`/api/v1/m02/mills/${millId}/shutdown`, data),
+  reopenMill: (millId: string, reason: string) => apiClient.post(`/api/v1/m02/mills/${millId}/reopen`, { reason }),
+  registerBranch: (data: any) => apiClient.post('/api/v1/m02/branches', data),
+  createAssignment: (data: any) => apiClient.post('/api/v1/m02/employee-assignments', data),
+  createTransfer: (data: any) => apiClient.post('/api/v1/m02/transfers', data),
+  approveTransfer: (id: string) => apiClient.post(`/api/v1/m02/transfers/${id}/approve`, {}),
+  receiveTransfer: (id: string, data: { received_kg: number; notes?: string }) =>
+    apiClient.post(`/api/v1/m02/transfers/${id}/receive`, data),
+};

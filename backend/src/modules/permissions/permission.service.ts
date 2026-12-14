@@ -97,10 +97,28 @@ export class PermissionService {
       { module: 'company', action: 'reports.view', description: 'View M01 company reports' },
       { module: 'company', action: 'audit.view', description: 'View M01 company audit history' },
 
-      // Mill Management
-      { module: 'mill', action: 'view', description: 'View mill details' },
-      { module: 'mill', action: 'create', description: 'Create new mill' },
+      // Mill & Branch Management (M02 Granular Permissions)
+      { module: 'mill', action: 'view', description: 'View mill directory and profiles' },
+      { module: 'mill', action: 'create', description: 'Register new mill' },
       { module: 'mill', action: 'edit', description: 'Edit mill details' },
+      { module: 'mill', action: 'submit', description: 'Submit mill for approval' },
+      { module: 'mill', action: 'approve', description: 'Approve mill registration or status change' },
+      { module: 'mill', action: 'suspend', description: 'Suspend or shutdown mill' },
+      { module: 'mill', action: 'reactivate', description: 'Reopen or reactivate mill' },
+      { module: 'mill', action: 'close', description: 'Permanently close mill' },
+      { module: 'mill', action: 'capacity.manage', description: 'Manage mill capacity records' },
+      { module: 'mill', action: 'infrastructure.manage', description: 'Manage mill infrastructure' },
+      { module: 'mill', action: 'operating_schedule.manage', description: 'Manage mill operating schedules and shifts' },
+      { module: 'mill', action: 'department.manage', description: 'Manage mill departments' },
+      { module: 'mill', action: 'employee_assignment.manage', description: 'Manage employee workplace assignments' },
+      { module: 'mill', action: 'transfer.view', description: 'View and manage inter-mill transfers' },
+      { module: 'mill', action: 'reports.view', description: 'View M02 mill reports' },
+      { module: 'mill', action: 'audit.view', description: 'View M02 mill audit history' },
+      { module: 'branch', action: 'view', description: 'View branches and Head Office' },
+      { module: 'branch', action: 'create', description: 'Register new branch' },
+      { module: 'branch', action: 'edit', description: 'Edit branch details' },
+      { module: 'branch', action: 'approve', description: 'Approve branch registration' },
+      { module: 'branch', action: 'close', description: 'Close branch' },
 
       // Employee and organization management
       { module: 'employees', action: 'view', description: 'View employees and organization structure' },
