@@ -55,6 +55,24 @@ export class FarmerEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 32, default: 'active' })
   status: string;
 
+  @Column({ type: 'varchar', length: 32, default: 'SMALLHOLDER' })
+  farmer_classification: string;
+
+  @Column({ type: 'varchar', length: 32, default: 'ACTIVE' })
+  verification_status: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  assigned_officer_id: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  verified_by: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  verified_at: Date | null;
+
+  @Column({ type: 'text', nullable: true })
+  verification_notes: string | null;
+
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
@@ -107,6 +125,9 @@ export class FarmEntity extends BaseEntity {
 
   @Column({ type: 'varchar', length: 64, nullable: true })
   irrigation_type: string | null;
+
+  @Column({ type: 'varchar', length: 32, default: 'OWNED' })
+  ownership_arrangement: string;
 
   @Column({ type: 'varchar', length: 32, default: 'active' })
   status: string;

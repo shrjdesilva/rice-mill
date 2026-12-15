@@ -975,3 +975,19 @@ export const M10IntelligenceAPI = {
   saveLayout: (data: any) => apiClient.put('/api/v1/m10/layouts', data),
   updatePreferences: (data: any) => apiClient.put('/api/v1/m10/preferences', data),
 };
+
+// M11 – Farmer & Farm Enterprise Management API
+export const M11FarmerEnterpriseAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m11/dashboard'),
+  seedSeasons: () => apiClient.post('/api/v1/m11/seasons/seed-defaults', {}),
+  createSeason: (data: any) => apiClient.post('/api/v1/m11/seasons', data),
+  createCultivation: (data: any) => apiClient.post('/api/v1/m11/cultivations', data),
+  recordActualHarvest: (id: string, data: { actual_harvest_kg: number; notes?: string }) =>
+    apiClient.post(`/api/v1/m11/cultivations/${id}/actual-harvest`, data),
+  addDocument: (data: any) => apiClient.post('/api/v1/m11/documents', data),
+  verifyDocument: (id: string) => apiClient.post(`/api/v1/m11/documents/${id}/verify`, {}),
+  createAgreement: (data: any) => apiClient.post('/api/v1/m11/agreements', data),
+  decideVerification: (id: string, data: { action: string; reason?: string }) =>
+    apiClient.post(`/api/v1/m11/farmers/${id}/verify`, data),
+  getReadOnlyLedger: (id: string) => apiClient.get(`/api/v1/m11/farmers/${id}/readonly-ledger`),
+};

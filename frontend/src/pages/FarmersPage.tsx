@@ -4,6 +4,7 @@ import { Modal } from '../components/Modal';
 import { Toast, useToast } from '../components/Toast';
 import { FarmersAPI } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { FarmerEnterpriseHub } from '../components/FarmerEnterpriseHub';
 
 interface Farm {
   id: string;
@@ -312,6 +313,12 @@ export default function FarmersPage() {
             </tbody>
           </table>
         </div>
+
+        <FarmerEnterpriseHub
+          farmers={farmers}
+          onNotify={(msg, type) => addToast(msg, type)}
+          onRefreshFarmers={() => void loadFarmers()}
+        />
       </div>
 
       <Modal
