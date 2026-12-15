@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import MainLayout from '../components/MainLayout';
 import { SystemConfigAPI } from '../services/endpoints';
 import { Toast, useToast } from '../components/Toast';
+import { useAuthStore } from '../hooks/useAuthStore';
+import { EnterpriseConfigCenter } from '../components/EnterpriseConfigCenter';
 
 interface SystemConfigRow {
   id: string;
@@ -28,6 +30,7 @@ const CATEGORIES = [
 
 export default function SystemConfigPage() {
   const { toasts, addToast, removeToast } = useToast();
+  const user = useAuthStore((s) => s.user);
   const [configs, setConfigs] = useState<SystemConfigRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
@@ -214,6 +217,23 @@ export default function SystemConfigPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* M09 Enterprise Configuration Engine */}
+        <div className="pt-4 border-t border-gray-200">
+          <div className="mb-4">
+            <h3 className="text-lg font-bold text-gray-900">
+              M09 – Enterprise Configuration, Versioning &amp; Numbering Engine
+            </h3>
+            <p className="text-xs text-gray-600">
+              Typed configuration definitions, Company → Mill → Branch inheritance, SoD change
+              approvals, concurrency-safe numbering, UOM conversions &amp; secret-free backups
+            </p>
+          </div>
+          <EnterpriseConfigCenter
+            currentUserId={user?.id}
+            onNotify={(msg, type) => addToast(msg, type)}
+          />
         </div>
       </div>
 

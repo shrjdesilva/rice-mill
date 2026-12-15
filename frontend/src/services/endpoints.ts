@@ -936,3 +936,26 @@ export const M08AuditSecurityAPI = {
   exportEvidence: (data: any) => apiClient.post('/api/v1/m08/exports', data),
   upsertRetentionPolicy: (data: any) => apiClient.post('/api/v1/m08/retention-policies', data),
 };
+
+// M09 – Enterprise System Configuration API
+export const M09ConfigAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m09/dashboard'),
+  seedDefaults: () => apiClient.post('/api/v1/m09/defaults/seed', {}),
+  resolveEffective: (params: {
+    config_key: string;
+    mill_id?: string;
+    branch_id?: string;
+    warehouse_id?: string;
+  }) => apiClient.get('/api/v1/m09/effective', { params }),
+  createChangeRequest: (data: any) => apiClient.post('/api/v1/m09/changes', data),
+  approveChange: (id: string) => apiClient.post(`/api/v1/m09/changes/${id}/approve`, {}),
+  rejectChange: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/m09/changes/${id}/reject`, { reason }),
+  upsertNumbering: (data: any) => apiClient.post('/api/v1/m09/numbering', data),
+  previewNumber: (documentType: string, mill_code?: string) =>
+    apiClient.get(`/api/v1/m09/numbering/${documentType}/preview`, { params: { mill_code } }),
+  convertUom: (data: { from_uom: string; to_uom: string; quantity: number }) =>
+    apiClient.post('/api/v1/m09/uom/convert', data),
+  upsertIntegration: (data: any) => apiClient.post('/api/v1/m09/integrations', data),
+  createBackup: (scope_label?: string) => apiClient.post('/api/v1/m09/backups', { scope_label }),
+};
