@@ -17,6 +17,21 @@ export class PaddyVarietyEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 48, default: 'NADU' })
   category: string;
 
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  local_name_sinhala: string | null;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  local_name_tamil: string | null;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  common_name: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  grain_characteristics: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  default_rice_product_ref: string | null;
+
   @Column({ type: 'decimal', precision: 5, scale: 2, default: '60.00' })
   default_recovery_benchmark_percent: string;
 

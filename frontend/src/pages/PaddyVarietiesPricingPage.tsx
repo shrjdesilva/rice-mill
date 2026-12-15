@@ -3,6 +3,7 @@ import MainLayout from '../components/MainLayout';
 import { Toast, useToast } from '../components/Toast';
 import { PaddyPricingAPI } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { VarietyPricingEnterpriseHub } from '../components/VarietyPricingEnterpriseHub';
 
 interface VarietyRow {
   id: string;
@@ -629,6 +630,13 @@ export default function PaddyVarietiesPricingPage() {
             </div>
           </div>
         )}
+
+        <VarietyPricingEnterpriseHub
+          varieties={varieties}
+          currentUserId={user?.id}
+          onNotify={(msg, type) => addToast(msg, type)}
+          onRefresh={() => void loadData()}
+        />
       </div>
 
       {toasts.map((toast) => (

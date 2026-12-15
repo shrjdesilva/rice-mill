@@ -991,3 +991,19 @@ export const M11FarmerEnterpriseAPI = {
     apiClient.post(`/api/v1/m11/farmers/${id}/verify`, data),
   getReadOnlyLedger: (id: string) => apiClient.get(`/api/v1/m11/farmers/${id}/readonly-ledger`),
 };
+
+// M12 – Paddy Variety & Pricing Enterprise API
+export const M12PricingEnterpriseAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m12/dashboard'),
+  toggleVarietyStatus: (id: string) =>
+    apiClient.post(`/api/v1/m12/varieties/${id}/toggle-status`, {}),
+  createGrade: (data: any) => apiClient.post('/api/v1/m12/grades', data),
+  createMoistureStandard: (data: any) => apiClient.post('/api/v1/m12/moisture-standards', data),
+  createLocationRule: (data: any) => apiClient.post('/api/v1/m12/location-rules', data),
+  approveLocationRule: (id: string) =>
+    apiClient.post(`/api/v1/m12/location-rules/${id}/approve`, {}),
+  createFarmerAgreement: (data: any) => apiClient.post('/api/v1/m12/farmer-agreements', data),
+  approveFarmerAgreement: (id: string) =>
+    apiClient.post(`/api/v1/m12/farmer-agreements/${id}/approve`, {}),
+  simulate: (data: any) => apiClient.post('/api/v1/m12/simulate', data),
+};
