@@ -5,6 +5,7 @@ import { AuditAPI } from '../services/endpoints';
 import { Toast, useToast } from '../components/Toast';
 import { useAuthStore } from '../hooks/useAuthStore';
 import { ApprovalAuthorityCenter } from '../components/ApprovalAuthorityCenter';
+import { AuditSecurityCenter } from '../components/AuditSecurityCenter';
 
 interface AuditLogRow {
   id: string;
@@ -241,6 +242,20 @@ export default function AuditPage() {
                 </div>
               </div>
             )}
+
+            {/* M08 Enterprise Audit & Security Management Center */}
+            <div className="pt-4 border-t border-gray-200">
+              <div className="mb-4">
+                <h3 className="text-lg font-bold text-gray-900">
+                  M08 – Enterprise Audit &amp; Security Center
+                </h3>
+                <p className="text-xs text-gray-600">
+                  SHA-256 tamper-evident security events, incident management, alert rules, XK315A
+                  device security, controlled evidence exports &amp; retention policies
+                </p>
+              </div>
+              <AuditSecurityCenter onNotify={(msg, type) => addToast(msg, type)} />
+            </div>
           </div>
         )}
 

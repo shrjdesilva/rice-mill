@@ -920,3 +920,19 @@ export const M07ApprovalAPI = {
   reviewEmergency: (id: string, data: { post_review_status: string; review_notes: string }) =>
     apiClient.post(`/api/v1/m07/emergencies/${id}/review`, data),
 };
+
+// M08 – Audit & Security Management API
+export const M08AuditSecurityAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m08/dashboard'),
+  verifyIntegrity: () => apiClient.get('/api/v1/m08/integrity/verify'),
+  seedDefaults: () => apiClient.post('/api/v1/m08/defaults/seed', {}),
+  recordEvent: (data: any) => apiClient.post('/api/v1/m08/events', data),
+  createIncident: (data: any) => apiClient.post('/api/v1/m08/incidents', data),
+  updateIncidentStatus: (
+    id: string,
+    data: { status: string; investigation_notes?: string; resolution_notes?: string },
+  ) => apiClient.post(`/api/v1/m08/incidents/${id}/status`, data),
+  recordDeviceEvent: (data: any) => apiClient.post('/api/v1/m08/devices/events', data),
+  exportEvidence: (data: any) => apiClient.post('/api/v1/m08/exports', data),
+  upsertRetentionPolicy: (data: any) => apiClient.post('/api/v1/m08/retention-policies', data),
+};
