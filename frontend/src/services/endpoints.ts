@@ -895,3 +895,28 @@ export const M06RbacAPI = {
   emergencyRevoke: (user_id: string, reason: string) =>
     apiClient.post('/api/v1/m06/emergency-revoke', { user_id, reason }),
 };
+
+// M07 – Approval & Authority Engine API
+export const M07ApprovalAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m07/dashboard'),
+  createAuthority: (data: any) => apiClient.post('/api/v1/m07/authorities', data),
+  revokeAuthority: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/m07/authorities/${id}/revoke`, { reason }),
+  seedWorkflows: () => apiClient.post('/api/v1/m07/workflows/seed-defaults', {}),
+  createWorkflow: (data: any) => apiClient.post('/api/v1/m07/workflows', data),
+  submitRequest: (data: any) => apiClient.post('/api/v1/m07/requests', data),
+  getRequestDetails: (id: string) => apiClient.get(`/api/v1/m07/requests/${id}`),
+  decideRequest: (id: string, data: { action: string; comment: string }) =>
+    apiClient.post(`/api/v1/m07/requests/${id}/decide`, data),
+  resubmitRequest: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/m07/requests/${id}/resubmit`, { reason }),
+  markPosted: (id: string, reason?: string) =>
+    apiClient.post(`/api/v1/m07/requests/${id}/mark-posted`, { reason }),
+  createDelegation: (data: any) => apiClient.post('/api/v1/m07/delegations', data),
+  approveDelegation: (id: string) => apiClient.post(`/api/v1/m07/delegations/${id}/approve`, {}),
+  revokeDelegation: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/m07/delegations/${id}/revoke`, { reason }),
+  recordEmergency: (data: any) => apiClient.post('/api/v1/m07/emergencies', data),
+  reviewEmergency: (id: string, data: { post_review_status: string; review_notes: string }) =>
+    apiClient.post(`/api/v1/m07/emergencies/${id}/review`, data),
+};

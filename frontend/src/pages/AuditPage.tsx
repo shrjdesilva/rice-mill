@@ -4,6 +4,7 @@ import { useUrlTab } from '../hooks/useUrlTab';
 import { AuditAPI } from '../services/endpoints';
 import { Toast, useToast } from '../components/Toast';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { ApprovalAuthorityCenter } from '../components/ApprovalAuthorityCenter';
 
 interface AuditLogRow {
   id: string;
@@ -334,6 +335,23 @@ export default function AuditPage() {
                   )}
                 </tbody>
               </table>
+            </div>
+
+            {/* M07 Centralized Approval & Authority Management */}
+            <div className="pt-4 border-t border-gray-200">
+              <div className="mb-4">
+                <h3 className="text-lg font-bold text-gray-900">
+                  M07 – Enterprise Approval & Authority Center
+                </h3>
+                <p className="text-xs text-gray-600">
+                  Dynamic authority profiles, anti-splitting limit controls, multi-stage workflows,
+                  delegations, emergency post-event reviews &amp; posting separation
+                </p>
+              </div>
+              <ApprovalAuthorityCenter
+                currentUserId={user?.id}
+                onNotify={(msg, type) => addToast(msg, type)}
+              />
             </div>
           </div>
         )}
