@@ -959,3 +959,19 @@ export const M09ConfigAPI = {
   upsertIntegration: (data: any) => apiClient.post('/api/v1/m09/integrations', data),
   createBackup: (scope_label?: string) => apiClient.post('/api/v1/m09/backups', { scope_label }),
 };
+
+// M10 – Dashboard & Notification Management API
+export const M10IntelligenceAPI = {
+  getHub: () => apiClient.get('/api/v1/m10/hub'),
+  getHealth: () => apiClient.get('/api/v1/m10/health'),
+  getMillComparison: () => apiClient.get('/api/v1/m10/mill-comparison'),
+  seedDefaults: () => apiClient.post('/api/v1/m10/defaults/seed', {}),
+  dispatchNotification: (data: any) => apiClient.post('/api/v1/m10/notifications', data),
+  markRead: (id: string) => apiClient.post(`/api/v1/m10/notifications/${id}/read`, {}),
+  acknowledge: (id: string) => apiClient.post(`/api/v1/m10/notifications/${id}/acknowledge`, {}),
+  markAllRead: () => apiClient.post('/api/v1/m10/notifications/mark-all-read', {}),
+  escalate: (id: string) => apiClient.post(`/api/v1/m10/notifications/${id}/escalate`, {}),
+  toggleSchedule: (id: string) => apiClient.post(`/api/v1/m10/schedules/${id}/toggle`, {}),
+  saveLayout: (data: any) => apiClient.put('/api/v1/m10/layouts', data),
+  updatePreferences: (data: any) => apiClient.put('/api/v1/m10/preferences', data),
+};

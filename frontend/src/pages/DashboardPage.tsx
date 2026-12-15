@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MainLayout from '../components/MainLayout';
+import { M10IntelligenceHub } from '../components/M10IntelligenceHub';
 import { useAuthStore } from '../hooks/useAuthStore';
 import {
   AuditAPI,
@@ -552,6 +553,9 @@ export default function DashboardPage() {
             </div>
           </div>
         </section>
+
+        {/* M10 Management Intelligence, Mill Comparison & Notification Centre */}
+        <M10IntelligenceHub />
       </div>
     </MainLayout>
   );
