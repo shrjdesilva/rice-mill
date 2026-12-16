@@ -1025,3 +1025,21 @@ export const M13ProcurementEnterpriseAPI = {
   receiveCustomerMilling: (data: any) =>
     apiClient.post('/api/v1/m13/customer-service-receivings', data),
 };
+
+// M14 – Weighbridge & XK315A Hardware Integration API
+export const M14WeighbridgeAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m14/dashboard'),
+  registerConnector: (data: any) => apiClient.post('/api/v1/m14/connectors', data),
+  heartbeat: (id: string, status: string, last_error?: string) =>
+    apiClient.post(`/api/v1/m14/connectors/${id}/heartbeat`, { status, last_error }),
+  recordDiagnosticSample: (data: any) => apiClient.post('/api/v1/m14/diagnostics/sample', data),
+  createSession: (data: any) => apiClient.post('/api/v1/m14/sessions', data),
+  captureGross: (id: string, data: any) => apiClient.post(`/api/v1/m14/sessions/${id}/capture-gross`, data),
+  captureTare: (id: string, data: any) => apiClient.post(`/api/v1/m14/sessions/${id}/capture-tare`, data),
+  reweigh: (id: string, reason: string) =>
+    apiClient.post(`/api/v1/m14/sessions/${id}/reweigh`, { reason }),
+  offlineSync: (data: any) => apiClient.post('/api/v1/m14/offline-sync', data),
+  createCalibration: (data: any) => apiClient.post('/api/v1/m14/calibrations', data),
+  reprintTicket: (ticketId: string, reason: string) =>
+    apiClient.post(`/api/v1/m14/tickets/${ticketId}/reprint`, { reason }),
+};

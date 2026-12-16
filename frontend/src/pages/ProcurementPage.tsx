@@ -10,6 +10,7 @@ import {
 } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
 import { ProcurementEnterpriseHub } from '../components/ProcurementEnterpriseHub';
+import { WeighbridgeHardwareHub } from '../components/WeighbridgeHardwareHub';
 
 export default function ProcurementPage() {
   const { user, hasPermission } = useAuthStore();
@@ -439,6 +440,12 @@ export default function ProcurementPage() {
                 </tbody>
               </table>
             </div>
+
+            <WeighbridgeHardwareHub
+              mills={mills}
+              onNotify={(msg, type) => addToast(msg, type)}
+              onRefresh={() => void loadAll()}
+            />
           </div>
         )}
 
@@ -578,6 +585,12 @@ export default function ProcurementPage() {
                 </tbody>
               </table>
             </div>
+
+            <WeighbridgeHardwareHub
+              mills={mills}
+              onNotify={(msg, type) => addToast(msg, type)}
+              onRefresh={() => void loadAll()}
+            />
           </div>
         )}
 
