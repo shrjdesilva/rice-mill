@@ -11,6 +11,7 @@ import {
 import { useAuthStore } from '../hooks/useAuthStore';
 import { ProcurementEnterpriseHub } from '../components/ProcurementEnterpriseHub';
 import { WeighbridgeHardwareHub } from '../components/WeighbridgeHardwareHub';
+import { FleetTransportHub } from '../components/FleetTransportHub';
 
 export default function ProcurementPage() {
   const { user, hasPermission } = useAuthStore();
@@ -711,6 +712,15 @@ export default function ProcurementPage() {
                 </ul>
               </div>
             </div>
+
+            <FleetTransportHub
+              mills={mills}
+              vehicles={vehicles}
+              drivers={drivers}
+              currentUserId={user?.id}
+              onNotify={(msg, type) => addToast(msg, type)}
+              onRefresh={() => void loadAll()}
+            />
           </div>
         )}
 

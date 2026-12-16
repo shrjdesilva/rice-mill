@@ -1043,3 +1043,27 @@ export const M14WeighbridgeAPI = {
   reprintTicket: (ticketId: string, reason: string) =>
     apiClient.post(`/api/v1/m14/tickets/${ticketId}/reprint`, { reason }),
 };
+
+// M15 – Transport & Fleet Management API
+export const M15FleetAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m15/dashboard'),
+  createContractor: (data: any) => apiClient.post('/api/v1/m15/contractors', data),
+  updateVehicleCompliance: (id: string, data: any) =>
+    apiClient.patch(`/api/v1/m15/vehicles/${id}/compliance`, data),
+  updateDriverCompliance: (id: string, data: any) =>
+    apiClient.patch(`/api/v1/m15/drivers/${id}/compliance`, data),
+  createRequest: (data: any) => apiClient.post('/api/v1/m15/requests', data),
+  dispatchTrip: (data: any) => apiClient.post('/api/v1/m15/trips/dispatch', data),
+  confirmStop: (stopId: string, data: { actual_qty_kg: number; notes?: string }) =>
+    apiClient.post(`/api/v1/m15/stops/${stopId}/confirm`, data),
+  recordFuel: (data: any) => apiClient.post('/api/v1/m15/fuel', data),
+  createMaintenance: (data: any) => apiClient.post('/api/v1/m15/maintenance', data),
+  releaseMaintenance: (id: string, data: { actual_cost_lkr: number; release_notes?: string }) =>
+    apiClient.post(`/api/v1/m15/maintenance/${id}/release`, data),
+  addTripExpense: (tripId: string, data: any) =>
+    apiClient.post(`/api/v1/m15/trips/${tripId}/expenses`, data),
+  allocateTripCost: (tripId: string, data: any) =>
+    apiClient.post(`/api/v1/m15/trips/${tripId}/allocations`, data),
+  closeTrip: (tripId: string, data: { end_odometer_km: number; actual_load_kg?: number; notes?: string }) =>
+    apiClient.post(`/api/v1/m15/trips/${tripId}/close`, data),
+};

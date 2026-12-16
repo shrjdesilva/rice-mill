@@ -27,6 +27,24 @@ export class VehicleEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 32, default: 'active' })
   status: string;
 
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: '0.00' })
+  current_odometer_km: string;
+
+  @Column({ type: 'date', nullable: true })
+  insurance_expiry: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  revenue_licence_expiry: string | null;
+
+  @Column({ type: 'date', nullable: true })
+  emission_test_expiry: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  contractor_id: string | null;
+
+  @Column({ type: 'varchar', length: 24, default: 'DIESEL' })
+  fuel_type: string;
+
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 }
@@ -48,6 +66,18 @@ export class DriverEntity extends BaseEntity {
 
   @Column({ type: 'varchar', length: 32, default: 'active' })
   status: string;
+
+  @Column({ type: 'date', nullable: true })
+  licence_expiry: string | null;
+
+  @Column({ type: 'varchar', length: 30, default: 'AVAILABLE' })
+  availability_status: string;
+
+  @Column({ type: 'varchar', length: 30, default: 'COMPANY_EMPLOYEE' })
+  employment_type: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  contractor_id: string | null;
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;
@@ -98,6 +128,48 @@ export class TransportTripEntity extends BaseEntity {
 
   @Column({ type: 'varchar', length: 32, default: 'PLANNED' })
   status: string;
+
+  @Column({ type: 'varchar', length: 30, default: 'COMPANY_OWNED' })
+  ownership_classification: string;
+
+  @Column({ type: 'varchar', length: 30, default: 'M13' })
+  source_module: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  transport_request_id: string | null;
+
+  @Column({ type: 'uuid', nullable: true })
+  contractor_id: string | null;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  applied_rate_model: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  applied_rate_lkr: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  planned_load_kg: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  actual_load_kg: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  start_odometer_km: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  end_odometer_km: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: '0.00' })
+  distance_km: string;
+
+  @Column({ type: 'timestamp', nullable: true })
+  scheduled_start_at: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  scheduled_end_at: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  trip_closed_at: Date | null;
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;
