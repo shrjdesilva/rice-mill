@@ -9,6 +9,7 @@ import {
   ProcurementAPI,
 } from '../services/endpoints';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { ProcurementEnterpriseHub } from '../components/ProcurementEnterpriseHub';
 
 export default function ProcurementPage() {
   const { user, hasPermission } = useAuthStore();
@@ -698,6 +699,18 @@ export default function ProcurementPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {tab === 'purchases' && (
+          <ProcurementEnterpriseHub
+            mills={mills}
+            farmers={farmers}
+            varieties={varieties}
+            purchases={purchases}
+            currentUserId={user?.id}
+            onNotify={(msg, type) => addToast(msg, type)}
+            onRefresh={() => void loadAll()}
+          />
         )}
       </div>
 

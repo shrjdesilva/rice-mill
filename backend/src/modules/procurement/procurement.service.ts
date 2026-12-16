@@ -551,6 +551,11 @@ export class ProcurementService {
       if (purchase.status !== 'SUBMITTED' && purchase.status !== 'VERIFIED') {
         throw new BadRequestException('Only SUBMITTED or VERIFIED purchases can be approved');
       }
+      if (purchase.discrepancy_hold) {
+        throw new BadRequestException(
+          'Purchase is on weight discrepancy hold and requires M07/management resolution before approval',
+        );
+      }
       if (purchase.submitted_by === actorUserId) {
         throw new ForbiddenException(
           'Segregation of duties: purchase submitter cannot self-approve',

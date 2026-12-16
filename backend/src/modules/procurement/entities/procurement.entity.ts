@@ -242,6 +242,27 @@ export class PaddyPurchaseEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 32, default: 'MILL_GATE' })
   procurement_mode: string;
 
+  @Column({ type: 'varchar', length: 40, default: 'COMPANY_PURCHASE' })
+  ownership_classification: string;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  estimated_field_qty_kg: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  actual_field_weight_kg: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, nullable: true })
+  mill_accepted_qty_kg: string | null;
+
+  @Column({ type: 'decimal', precision: 12, scale: 2, default: '0.00' })
+  rejected_qty_kg: string;
+
+  @Column({ type: 'varchar', length: 20, default: 'FULL' })
+  payment_arrangement: string;
+
+  @Column({ type: 'boolean', default: false })
+  discrepancy_hold: boolean;
+
   @Column({ type: 'date' })
   purchase_date: string;
 

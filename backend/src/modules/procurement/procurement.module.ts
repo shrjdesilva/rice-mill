@@ -8,6 +8,13 @@ import {
   WeighbridgeDeviceEntity,
   WeighbridgeTicketEntity,
 } from './entities/procurement.entity.js';
+import {
+  M13AdvanceAllocationEntity,
+  M13CustomerMillingReceivingEntity,
+  M13FarmerAdvanceEntity,
+  M13PaymentScheduleEntity,
+  M13WeightDiscrepancyEntity,
+} from './entities/procurement-enterprise.entity.js';
 import { FarmerEntity } from '../farmers/entities/farmer.entity.js';
 import { PaddyVarietyEntity } from '../paddy-pricing/entities/paddy-pricing.entity.js';
 import {
@@ -16,6 +23,8 @@ import {
 } from '../inventory-production/entities/inventory-production.entity.js';
 import { ProcurementService } from './procurement.service.js';
 import { ProcurementController } from './procurement.controller.js';
+import { ProcurementEnterpriseService } from './procurement-enterprise.service.js';
+import { ProcurementEnterpriseController } from './procurement-enterprise.controller.js';
 import { PaddyPricingModule } from '../paddy-pricing/paddy-pricing.module.js';
 import { AuditModule } from '../audit/audit.module.js';
 import { PermissionGuard } from '../auth/guards/permission.guard.js';
@@ -29,6 +38,11 @@ import { PermissionGuard } from '../auth/guards/permission.guard.js';
       WeighbridgeDeviceEntity,
       WeighbridgeTicketEntity,
       PaddyPurchaseEntity,
+      M13WeightDiscrepancyEntity,
+      M13PaymentScheduleEntity,
+      M13FarmerAdvanceEntity,
+      M13AdvanceAllocationEntity,
+      M13CustomerMillingReceivingEntity,
       FarmerEntity,
       PaddyVarietyEntity,
       PaddyLotEntity,
@@ -37,8 +51,8 @@ import { PermissionGuard } from '../auth/guards/permission.guard.js';
     PaddyPricingModule,
     AuditModule,
   ],
-  controllers: [ProcurementController],
-  providers: [ProcurementService, PermissionGuard],
-  exports: [ProcurementService],
+  controllers: [ProcurementController, ProcurementEnterpriseController],
+  providers: [ProcurementService, ProcurementEnterpriseService, PermissionGuard],
+  exports: [ProcurementService, ProcurementEnterpriseService],
 })
 export class ProcurementModule {}

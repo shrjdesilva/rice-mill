@@ -1007,3 +1007,21 @@ export const M12PricingEnterpriseAPI = {
     apiClient.post(`/api/v1/m12/farmer-agreements/${id}/approve`, {}),
   simulate: (data: any) => apiClient.post('/api/v1/m12/simulate', data),
 };
+
+// M13 – Paddy Procurement Approved Business Rules API
+export const M13ProcurementEnterpriseAPI = {
+  getDashboard: () => apiClient.get('/api/v1/m13/dashboard'),
+  recordWeights: (purchaseId: string, data: any) =>
+    apiClient.post(`/api/v1/m13/purchases/${purchaseId}/record-weights`, data),
+  decideDiscrepancy: (id: string, data: { decision: string; decision_notes: string }) =>
+    apiClient.post(`/api/v1/m13/discrepancies/${id}/decide`, data),
+  configurePaymentSchedule: (purchaseId: string, data: any) =>
+    apiClient.post(`/api/v1/m13/purchases/${purchaseId}/payment-schedule`, data),
+  requestAdvance: (data: any) => apiClient.post('/api/v1/m13/advances', data),
+  approveAdvance: (id: string, payment_ref?: string) =>
+    apiClient.post(`/api/v1/m13/advances/${id}/approve`, { payment_ref }),
+  allocateAdvance: (id: string, data: { purchase_id: string; allocated_amount_lkr: number }) =>
+    apiClient.post(`/api/v1/m13/advances/${id}/allocate`, data),
+  receiveCustomerMilling: (data: any) =>
+    apiClient.post('/api/v1/m13/customer-service-receivings', data),
+};
